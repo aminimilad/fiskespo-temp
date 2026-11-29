@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Resonans — Sound you can see</title>
+  <meta name="description" content="Resonans: an exhibition of sound art, printed as dots. Concept by Studio Milad, 2026.">
+  <meta name="theme-color" content="#f2eee4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="site.css?v=1">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <!-- GATE: choose sound or silence (also unlocks audio in the browser) -->
+  <div class="gate" aria-modal="true" role="dialog" aria-label="Enter">
+    <div class="gate__top mono"><span>Resonans</span><span>Exhibition of sound art</span><span>Concept ©2026</span></div>
+    <p class="gate__count" aria-hidden="true"><span class="gate__num">000</span><sup>%</sup></p>
+    <p class="gate__lede">This page listens to you. Every click is a sound,<br>and every sound is printed as dots.</p>
+    <div class="gate__choice">
+      <button class="gate__btn" type="button" data-sound="1"><i class="gate__dot"></i>Enter with sound</button>
+      <button class="gate__btn gate__btn--ghost" type="button" data-sound="0">Enter in silence</button>
+    </div>
+    <p class="gate__note mono">Headphones recommended</p>
+  </div>
+
+  <!-- top bar -->
+  <header class="bar mono">
+    <a class="bar__logo" href="#top">Resonans<sup>®</sup></a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="#works">Works</a><a href="#print">Print</a><a href="#visit">Visit</a>
+    </nav>
+    <button class="bar__sound" type="button" aria-pressed="false"><span class="bar__wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="bar__label">Sound off</span></button>
+  </header>
+
+  <main>
+    <!-- HERO: the living poster. The title only exists as dots. -->
+    <section class="hero" id="top">
+      <div class="hero__stick">
+        <canvas class="hero__gl" aria-hidden="true"></canvas>
+        <h1 class="sr">Resonans, an exhibition of sound art. Hamnhallen, Malmö, 12 March to 24 May 2027.</h1>
+
+        <div class="hero__meta mono" aria-hidden="true">
+          <p>An exhibition<br>of sound art</p>
+          <p>Hamnhallen<br>Malmö</p>
+          <p>12.03 —<br>24.05.2027</p>
+          <p class="hero__hint"><span class="hero__ping"></span>Click anywhere<br>to make a sound</p>
+        </div>
+
+        <div class="hero__readout mono" aria-hidden="true">
+          <span>F <b class="ro-f">000</b> Hz</span>
+          <span>X <b class="ro-x">0.00</b></span>
+          <span>Y <b class="ro-y">0.00</b></span>
+          <span>Pitch <b class="ro-p">9</b> px</span>
+          <span>Screen 45° / 15°</span>
+        </div>
+
+        <!-- the statement appears while you zoom into the dots -->
+        <div class="hero__statement">
+          <p class="st"><span>You can't see sound.</span></p>
+          <p class="st st--b"><span>So we <em>printed</em> it.</span></p>
+        </div>
+
+        <p class="hero__scroll mono" aria-hidden="true">Scroll to zoom into the print ↓</p>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section class="intro">
+      <p class="intro__kicker mono">(01) The exhibition</p>
+      <p class="intro__big">Sound is air pressing against air. Six artists turn that pressure into rooms, shapes and silence, and for eleven weeks a harbour warehouse becomes an instrument you walk through.</p>
+      <div class="intro__cols">
+        <p>Resonans is about the part of sound you never notice: the way a low tone fills a room, how two voices cancel each other out, what an empty hall sounds like after everyone has left.</p>
+        <p>The identity started from a two-colour riso poster, blue and fluorescent pink printed on top of each other, slightly out of register. Here the poster is alive. It is drawn by sound waves, and it changes every time someone makes a noise.</p>
+      </div>
+      <ul class="intro__facts mono">
+        <li><b>06</b> Artists</li>
+        <li><b>11</b> Weeks</li>
+        <li><b>140</b> Speakers</li>
+        <li><b>17</b> Hz, the lowest tone</li>
+      </ul>
+    </section>
+
+    <!-- WORKS -->
+    <section class="works" id="works">
+      <div class="works__head">
+        <p class="mono">(02) Works</p>
+        <h2 class="works__title">Six rooms,<br>six frequencies</h2>
+      </div>
+      <ol class="works__list">
+        <li class="work" data-mode="0" data-seed="3" data-a="#1f3fff" data-b="#ff3ea5">
+          <span class="work__no mono">R.01</span><span class="work__name">Standing Wave</span><span class="work__artist">Ines Varga</span><span class="work__hz mono">110 Hz</span>
+          <p class="work__desc">Forty speakers play one tone. Walk a step and it disappears; walk another and it is everywhere. The room is the instrument.</p>
+        </li>
+        <li class="work" data-mode="5" data-seed="11" data-a="#00838a" data-b="#ff7477">
+          <span class="work__no mono">R.02</span><span class="work__name">Choir for Empty Rooms</span><span class="work__artist">Theo Lindqvist</span><span class="work__hz mono">220 Hz</span>
+          <p class="work__desc">Twelve singers recorded in a church, played back in a warehouse. The echo of one building inside another.</p>
+        </li>
+        <li class="work" data-mode="4" data-seed="7" data-a="#1f3fff" data-b="#ffe800">
+          <span class="work__no mono">R.03</span><span class="work__name">Low Tide</span><span class="work__artist">Amara Okafor</span><span class="work__hz mono">17 Hz</span>
+          <p class="work__desc">A tone too low to hear, only felt in the chest and the floor. Visitors lie down on the concrete and wait for the tide.</p>
+        </li>
+        <li class="work" data-mode="2" data-seed="21" data-a="#765ba7" data-b="#ff3ea5">
+          <span class="work__no mono">R.04</span><span class="work__name">Interference No.3</span><span class="work__artist">Yuki Hara</span><span class="work__hz mono">440 Hz</span>
+          <p class="work__desc">Two speakers, two tones a hair apart. Where the waves meet they cancel out, and a spiral of silence turns slowly through the room.</p>
+        </li>
+        <li class="work" data-mode="3" data-seed="5" data-a="#1f3fff" data-b="#ff7477">
+          <span class="work__no mono">R.05</span><span class="work__name">Static Garden</span><span class="work__artist">Sól Eriksdóttir</span><span class="work__hz mono">White noise</span>
+          <p class="work__desc">Two hundred radios tuned between stations, planted in gravel. The noise of nothing, as soft as rain.</p>
+        </li>
+        <li class="work" data-mode="1" data-seed="13" data-a="#ff3ea5" data-b="#00838a">
+          <span class="work__no mono">R.06</span><span class="work__name">Ekokammare</span><span class="work__artist">Kasper Nyholm</span><span class="work__hz mono">0 Hz</span>
+          <p class="work__desc">An anechoic chamber built from foam and plywood. The quietest room in Sweden, where you hear your own blood.</p>
+        </li>
+      </ol>
+      <!-- the print that follows the cursor over the list -->
+      <div class="works__float" aria-hidden="true"><img alt=""><img alt=""></div>
+    </section>
+
+    <!-- PRINT YOUR OWN -->
+    <section class="print" id="print">
+      <div class="print__copy">
+        <p class="mono">(03) Print</p>
+        <h2 class="print__title">Your name<br>has a sound</h2>
+        <p class="print__text">Type your name. Every letter becomes a frequency, the frequencies become waves, and the waves are printed as a two-colour poster that nobody else will ever get. One of infinity.</p>
+        <form class="print__form" autocomplete="off">
+          <label class="sr" for="pname">Your name</label>
+          <input id="pname" class="print__input" type="text" maxlength="18" placeholder="Your name" value="Milad" spellcheck="false">
+          <div class="print__btns">
+            <button class="print__btn" type="submit">Print it</button>
+            <button class="print__btn print__btn--ghost" type="button" data-download>Download PNG</button>
+          </div>
+        </form>
+        <dl class="print__spec mono">
+          <div><dt>Edition</dt><dd class="ps-ed">1/∞</dd></div>
+          <div><dt>Inks</dt><dd class="ps-ink">Blue + Fluo Pink</dd></div>
+          <div><dt>Pattern</dt><dd class="ps-mode">Interference</dd></div>
+          <div><dt>Frequency</dt><dd class="ps-hz">—</dd></div>
+        </dl>
+      </div>
+      <div class="print__stage">
+        <canvas class="print__poster" width="1080" height="1528" aria-label="Your poster"></canvas>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section class="visit" id="visit">
+      <p class="mono">(04) Visit</p>
+      <div class="visit__grid">
+        <div><h3 class="mono">Where</h3><p>Hamnhallen<br>Skeppsbron 4<br>211 20 Malmö</p></div>
+        <div><h3 class="mono">When</h3><p>12 March —<br>24 May 2027<br>Tue—Sun 11—19</p></div>
+        <div><h3 class="mono">Tickets</h3><p>140 kr<br>Free under 20<br>Free on Thursdays after 17</p></div>
+        <div><h3 class="mono">Quiet hours</h3><p>Every Sunday 11—13<br>half volume, for<br>sensitive ears</p></div>
+      </div>
+      <a class="visit__cta" href="#print"><span>Get tickets</span><span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <canvas class="foot__gl" aria-hidden="true"></canvas>
+    <div class="foot__row mono">
+      <span>Resonans ©2027</span>
+      <span>A concept by <a href="../">Studio Milad</a></span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="cursor is-hidden" aria-hidden="true"><span class="cursor__txt">Click</span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="halftone.js?v=1"></script>
+  <script src="site.js?v=1"></script>
+</body>
+</html>
