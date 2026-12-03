@@ -324,7 +324,7 @@
   });
 
   /* ---------- WORK ---------- */
-  gsap.from('.section-title, .wl__item', {
+  gsap.from('.section-title', {
     y: 40, autoAlpha: 0, duration: PHI, ease: 'expo.out', stagger: 0.15,
     scrollTrigger: { trigger: '.work', start: 'top 80%' },
   });

@@ -7,7 +7,7 @@
   <meta name="description" content="Studio Milad. Milad Amini, art director, UX designer and iOS developer in Malmö.">
   <meta name="theme-color" content="#060404">
   <link rel="stylesheet" href="css/style.css?v=20">
-  <link rel="stylesheet" href="css/case.css?v=7">
+  <link rel="stylesheet" href="css/case.css?v=8">
   <script>
     // a reload always starts at the top: no restored scroll position, no jump to a #section
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -100,23 +100,43 @@
         <h2 class="section-title">All<span class="paren">(<em>6</em>)</span></h2>
         <p class="label">Selected work</p>
       </div>
-      <!-- luke-baffait: titles on the left (the one in the middle of the screen lights up),
-           a preview card on the right that follows the active one -->
-      <div class="wl">
-        <div class="wl__list">
-          <a class="wl__item" href="work/folierakoket/" data-img="assets/img/work/folierakoket/01-hero.webp" data-date="11 2026">Foliera Köket</a>
-          <a class="wl__item" href="work/stepwell/" data-img="assets/img/work/stepwell/01-home.webp" data-date="11 2026">Stepwell</a>
-          <a class="wl__item" href="work/argent/" data-img="assets/img/work/argent/01-home.webp?v=2" data-date="12 2026">Argent</a>
-          <a class="wl__item" href="work/lull/" data-img="assets/img/work/lull/01-home.webp?v=2" data-date="12 2026">Lull</a>
-          <a class="wl__item" href="work/vespers/" data-img="assets/img/work/vespers/06-lookbook.webp" data-date="12 2026">Vespers</a>
-          <a class="wl__item" href="work/marlow/" data-img="assets/img/work/marlow/01-home.webp?v=8" data-date="12 2026">Marlow</a>
+      <!-- WebGL film strip (js/works.js): scroll slides the covers past, the one in the middle is in colour
+           and its title sits over it. Phones and no-WebGL browsers see the list of cards below instead. -->
+      <div class="wg" style="--n:6">
+        <div class="wg__sticky">
+          <canvas class="wg__gl" aria-hidden="true"></canvas>
+          <div class="wg__ui" aria-hidden="true">
+            <span class="wg__num">01 / 06</span>
+            <span class="wg__name">Foliera Köket</span>
+            <span class="wg__type">Kitchens, client</span>
+          </div>
         </div>
-        <div class="wl__preview" aria-hidden="true">
-          <a class="wl__card" href="work/folierakoket/" tabindex="-1">
-            <span class="wl__meta"><span>Preview</span></span>
-            <img class="wl__cover" src="assets/img/work/folierakoket/01-hero.webp" alt="">
+        <nav class="wg__list" aria-label="Projects">
+          <a class="wg__item" href="work/folierakoket/" data-img="assets/img/work/folierakoket/01-hero.webp" data-name="Foliera Köket" data-type="Kitchens, client">
+            <img src="assets/img/work/folierakoket/01-hero.webp" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Foliera Köket</span><span class="wg__m">Kitchens, client, 11 2026</span></span>
           </a>
-        </div>
+          <a class="wg__item" href="work/stepwell/" data-img="assets/img/work/stepwell/01-home.webp" data-name="Stepwell" data-type="Architecture, concept">
+            <img src="assets/img/work/stepwell/01-home.webp" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Stepwell</span><span class="wg__m">Architecture, concept, 11 2026</span></span>
+          </a>
+          <a class="wg__item" href="work/argent/" data-img="assets/img/work/argent/01-home.webp?v=2" data-name="Argent" data-type="Gallery, concept">
+            <img src="assets/img/work/argent/01-home.webp?v=2" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Argent</span><span class="wg__m">Gallery, concept, 12 2026</span></span>
+          </a>
+          <a class="wg__item" href="work/lull/" data-img="assets/img/work/lull/01-home.webp?v=2" data-name="Lull" data-type="Lighting, concept">
+            <img src="assets/img/work/lull/01-home.webp?v=2" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Lull</span><span class="wg__m">Lighting, concept, 12 2026</span></span>
+          </a>
+          <a class="wg__item" href="work/vespers/" data-img="assets/img/work/vespers/06-lookbook.webp" data-name="Vespers" data-type="Perfume, concept">
+            <img src="assets/img/work/vespers/06-lookbook.webp" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Vespers</span><span class="wg__m">Perfume, concept, 12 2026</span></span>
+          </a>
+          <a class="wg__item" href="work/marlow/" data-img="assets/img/work/marlow/01-home.webp?v=8" data-name="Marlow" data-type="Interiors, concept">
+            <img src="assets/img/work/marlow/01-home.webp?v=8" alt="" loading="lazy">
+            <span class="wg__cap"><span class="wg__t">Marlow</span><span class="wg__m">Interiors, concept, 12 2026</span></span>
+          </a>
+        </nav>
       </div>
       <div class="wl__cursor" aria-hidden="true">See project</div>
     </section>
@@ -242,6 +262,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="js/gradient.js?v=20"></script>
   <script src="js/transition.js?v=1"></script>
-  <script src="js/main.js?v=21"></script>
+  <script src="js/main.js?v=22"></script>
+  <script src="js/works.js?v=2"></script>
 </body>
 </html>
