@@ -5,7 +5,8 @@
    3. Scrolling on: the covers sink back into the floor, the camera flies forward, the grid rises into
       wireframe mountains and the key skills hang in the space as extruded 3D titles (opening-credits style:
       a small italic line over a big bold one).
-   4. The camera looks up into the dark and the scene fades, and the page goes on to the footer.
+   4. The camera slows down and settles on the grid, where STUDIO MILAD rises out of the floor letter by letter,
+      and the contact details fade in over it: this is the footer on desktop.
    Phones (and browsers without WebGL) get the plain list of cards and the normal skills section instead. */
 (() => {
   const sec = document.querySelector('.wg');
@@ -136,10 +137,12 @@
     uniform float uA, uLz;    // yaw of the block, depth of this layer
     varying vec2 vUv;
     varying float vDepth;
+    varying float vY;
     void main() {
       float lx = (aPos.x - 0.5) * uSz.x, ly = (aPos.y - 0.5) * uSz.y;
       vec3 p = uP + vec3(lx * cos(uA) - uLz * sin(uA), ly, lx * sin(uA) + uLz * cos(uA));
       vUv = aPos;
+      vY = p.y;
       vec4 g = proj(p);
       vDepth = g.w;
       gl_Position = g;
@@ -148,17 +151,20 @@
     precision highp float;
     uniform sampler2D uTex;
     uniform vec3 uTint;
-    uniform float uAlpha, uSheen, uFront;
+    uniform float uAlpha, uSheen, uFront, uClip, uSeam;
     varying vec2 vUv;
     varying float vDepth;
+    varying float vY;
     void main() {
+      if (vY < uClip) discard;                                  // letters rising come up through the floor
       float a = texture2D(uTex, vUv).a;
       if (a < 0.02) discard;
       vec3 c = uTint;
+      c += vec3(0.95, 0.16, 0.1) * exp(-abs(vY - uClip) / 9.0) * uSeam;
       // a band of light sweeps across the face as it passes
       c += uFront * 0.55 * exp(-pow((vUv.x - uSheen) * 5.0, 2.0)) * smoothstep(0.0, 1.0, vUv.y + 0.3);
       // fog: out of the dark far away, and gone before the camera reaches it
-      float fog = smoothstep(11000.0, 7000.0, vDepth) * smoothstep(700.0, 1500.0, vDepth);
+      float fog = smoothstep(12500.0, 8200.0, vDepth) * smoothstep(700.0, 1500.0, vDepth);
       gl_FragColor = vec4(c, a * uAlpha * fog);
     }`;
 
@@ -201,7 +207,7 @@
   const CAM = ['uRes', 'uF', 'uD', 'uYo', 'uCam', 'uRot'];
   const CP = program(CARD_VS, CARD_FS, [...CAM, 'uC', 'uS', 'uMir', 'uFloor', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uSeam', 'uAlpha']);
   const FP = program(FLOOR_VS, FLOOR_FS, [...CAM, 'uFloor', 'uNear', 'uFar', 'uX', 'uOff', 'uCell', 'uCol', 'uReveal', 'uRest', 'uBase', 'uAmp', 'uEye']);
-  const TP = program(TEXT_VS, TEXT_FS, [...CAM, 'uP', 'uSz', 'uA', 'uLz', 'uTex', 'uTint', 'uAlpha', 'uSheen', 'uFront']);
+  const TP = program(TEXT_VS, TEXT_FS, [...CAM, 'uP', 'uSz', 'uA', 'uLz', 'uTex', 'uTint', 'uAlpha', 'uSheen', 'uFront', 'uClip', 'uSeam']);
   const SP = program(SKY_VS, SKY_FS, [...CAM, 'uFloor', 'uZ', 'uX', 'uGlow', 'uTime']);
   if (!CP || !FP || !TP || !SP) { noGl(); return; }
 
@@ -272,7 +278,7 @@
       let left = items.length;
       while (left > 0) { const n = left === 4 ? 2 : Math.min(3, left); sizes.push(n); left -= n; }
       let at = 0;
-      sizes.forEach((n) => { credits.push({ label, lines: items.slice(at, at + n), side: credits.length % 2 ? -1 : 1 }); at += n; });
+      sizes.forEach((n) => { credits.push({ label, lines: items.slice(at, at + n), side: 0 }); at += n; });
     });
   }
   const BIG = 200, SMALL = 74;
@@ -292,11 +298,11 @@
     x.fillStyle = '#fff';
     x.textBaseline = 'alphabetic';
     // titles on the right of the path are set flush right, so the two sides mirror each other
-    const right = c.side > 0;
-    x.textAlign = right ? 'right' : 'left';
-    const x0 = right ? cv.width - pad : pad;
+    // set centred: the titles sit on the middle of the path
+    x.textAlign = 'center';
+    const x0 = cv.width / 2;
     track(fSmall, '0px');
-    x.fillText(c.label, x0 + (right ? -BIG * 0.02 : BIG * 0.04), pad + SMALL * 0.95);
+    x.fillText(c.label, x0, pad + SMALL * 0.95);
     track(fBig, `${-0.045 * BIG}px`);
     c.lines.forEach((l, k) => x.fillText(l, x0, pad + SMALL * 1.25 + lh * (k + 0.82)));
     c.tex = texture(cv);
@@ -305,11 +311,45 @@
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     const want = ['700 40px "Helvetica Now Display"', 'italic 400 40px "Apparel Display"'];
     return Promise.all(want.map((f) => (document.fonts ? document.fonts.load(f).catch(() => {}) : 0)));
-  }).then(() => credits.forEach(bakeCredit));
+  }).then(() => { credits.forEach(bakeCredit); bakeMark(); });
+
+  /* ---------- STUDIO MILAD: one texture per letter, so each can rise on its own ---------- */
+  // set like the hero wordmark: Studio in the grotesk, Milad in the italic serif, slightly larger
+  const glyphs = [];
+  let markW = 1;
+  function bakeMark() {
+    const S = 260;
+    const parts = [
+      { text: 'Studio', font: `500 ${S}px "Helvetica Now Display", "Helvetica Neue", Arial, sans-serif`, ls: -0.055 * S },
+      { text: ' ', font: `500 ${S}px "Helvetica Now Display", Arial, sans-serif`, ls: 0 },
+      { text: 'Milad', font: `italic 400 ${S * 1.06}px "Apparel Display", "Times New Roman", serif`, ls: -0.025 * S * 1.06 },
+    ];
+    const m = document.createElement('canvas').getContext('2d');
+    let pen = 0;
+    parts.forEach((p) => {
+      m.font = p.font;
+      [...p.text].forEach((ch) => {
+        const adv = m.measureText(ch).width + p.ls;
+        if (ch !== ' ') {
+          const cv = document.createElement('canvas');
+          const pad = S * 0.25;
+          cv.width = Math.ceil(m.measureText(ch).width + pad * 2);
+          cv.height = Math.ceil(S * 1.3);
+          const x = cv.getContext('2d');
+          x.font = p.font; x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+          const base = S * 1.0;                                  // baseline, px from the top
+          x.fillText(ch, pad, base);
+          glyphs.push({ tex: texture(cv), pw: cv.width, ph: cv.height, cx: pen - pad + cv.width / 2, base: cv.height - base });
+        }
+        pen += adv;
+      });
+    });
+    markW = pen;
+  }
 
   /* ---------- layout ---------- */
   let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, F = 1400, yo = 0, floorY = 0;
-  const GAP = 1500, READ = 4300;          // credits: spacing along the path, and how far ahead each is read
+  const GAP = 1500, READ = 5600, SETTLE = 2600;   // credits spacing, reading distance; the last glide          // credits: spacing along the path, and how far ahead each is read
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -325,7 +365,7 @@
 
   /* ---------- the film: how far it has played, from the scroll ---------- */
   // The section is 100vh plus these stretches (in screen heights), set in CSS: --wg-len
-  const SEG = { intro: 0.75, rest: 1.2, flight: 6.0, outro: 0.6 };
+  const SEG = { intro: 0.75, rest: 1.2, flight: 6.0, settle: 1.3 };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
   const outE = (v) => 1 - Math.pow(1 - v, 3);
@@ -338,7 +378,7 @@
     return {
       film: 0.45 + 0.55 * clamp01(u / SEG.intro),
       fly: clamp01((u - SEG.intro - SEG.rest) / SEG.flight),
-      out: clamp01((u - SEG.intro - SEG.rest - SEG.flight) / SEG.outro),
+      out: clamp01((u - SEG.intro - SEG.rest - SEG.flight) / (SEG.settle * 0.85)),   // done a little before the end
     };
   }
   let film = reduce ? 1 : 0, fly = 0, out = 0;
@@ -374,6 +414,12 @@
   const pill = document.querySelector('.wl__cursor');
   const snap = () => { tgt = Math.round(tgt / step) * step; };
   const local = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+  // the footer content laid over the last view
+  const foot = sec.querySelector('.wg__foot');
+  // on desktop the end of this scene is the footer: #contact links land on it
+  const old = document.getElementById('contact');
+  const endMark = sec.querySelector('.wg__end');
+  if (old && endMark && desktop.matches) { old.removeAttribute('id'); endMark.id = 'contact'; }
   const live = () => film > 0.97 && fly < 0.015;   // the strip works once the film has played, until the flight
 
   canvas.addEventListener('pointerdown', (e) => {
@@ -445,15 +491,17 @@
     let yaw = lerp(-0.42, 0, lv), pitch = lerp(-1.18, 0, lv);
     const D = lerp(F * 2.3, F, lv);
     const cam = [lerp(-cw * 0.9, 0, lv), lerp(floorY, 0, lv), lerp(ch * 1.4, 0, lv)];
-    // the flight: forward along the path, a little higher, drifting like a crane shot
+    // the flight: dead straight down the middle, a little higher, horizon in the middle of the screen
     const lift = smooth(fly / 0.12);
     const zEnd = (credits.length - 0.5) * GAP + F + 900;   // the last title has passed
     cam[2] += fly * zEnd;
     cam[1] += lift * ch * 0.55;
-    pitch += -0.07 * lift + 0.035 * Math.sin(fly * Math.PI * 3);
-    yaw += 0.1 * Math.sin(fly * Math.PI * 2.2) * lift;
-    // the end: look up into the dark
-    pitch += 0.5 * ease(out);
+    // the end: it carries on and slows to a stop in front of the wordmark
+    const st = out;
+    cam[2] += outE(st) * SETTLE;
+    cam[1] -= ease(st) * ch * 0.42;                          // and sinks low: a heroic angle on the wordmark
+    const camY = cam[1];
+    const yoNow = yo * (1 - lift);
     const reveal = lerp(0, F * 9, outE(clamp01(film / 0.62))) + (film > 0.62 ? 1e7 : 0);
     const rest = clamp01((film - 0.8) / 0.2);
     const amp = ease(clamp01((fly - 0.04) / 0.3)) * ch * 1.5;  // the floor rising into hills
@@ -489,13 +537,13 @@
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
     const camU = (u) => {
-      gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uF, F); gl.uniform1f(u.uD, D); gl.uniform1f(u.uYo, yo);
+      gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uF, F); gl.uniform1f(u.uD, D); gl.uniform1f(u.uYo, yoNow);
       gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
       gl.uniform4f(u.uRot, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
     };
 
     // the glow on the horizon (only on the flight)
-    const glow = smooth(fly / 0.2) * (1 - out * 0.6);
+    const glow = smooth(fly / 0.2);
     if (glow > 0.001) {
       use(SP, QUAD);
       camU(SP.u);
@@ -559,24 +607,25 @@
       use(TP, QUAD);
       const u = TP.u;
       camU(u);
+      gl.uniform1f(u.uClip, -1e9); gl.uniform1f(u.uSeam, 0);
       const order = credits.map((c, k) => k).sort((a, b) => b - a);
       for (const k of order) {
         const c = credits[k];
         if (!c.tex) continue;
         const zk = READ + k * GAP;                             // where the title stands
         const depth = zk - eyeZ;
-        if (depth < 600 || depth > 12000) continue;
+        if (depth < 600 || depth > 13000) continue;
         // its own window: comes out of the dark ahead, holds while it is read, gone before the camera reaches it
         const vin = smooth((READ + GAP * 0.5 - depth) / (GAP * 0.25));
         const vout = smooth((depth - (READ - GAP * 0.5)) / (GAP * 0.25));
         const vis = vin * vout;
         if (vis <= 0.001) continue;
         const side = c.side;
-        const k1 = Math.min((ch * 1.05) / BIG, 2300 / c.pw);   // world units per texture pixel
+        const k1 = Math.min((ch * 0.95) / BIG, 2100 / c.pw);   // world units per texture pixel
         const w = c.pw * k1, h = c.ph * k1;
-        const yawB = c.opener ? 0 : side * -0.38;
-        const x = side * W * 0.22;
-        const y = ch * (c.opener ? 0.75 : 0.6 + (k % 3 === 0 ? 0.12 : k % 3 === 1 ? -0.08 : 0.04));
+        const yawB = 0;
+        const x = 0;
+        const y = camY;          // at eye height: the middle of the screen
         const grow = outE(vin);                                // extrudes out of the face as it arrives
         const depthW = BIG * k1 * 0.3 * grow;
         const rise = (1 - grow) * -ch * 0.3;
@@ -600,12 +649,53 @@
       }
     }
 
+    // ---- STUDIO MILAD, rising out of the grid letter by letter at the end
+    if (st > 0 && glyphs.length) {
+      use(TP, QUAD);
+      const u = TP.u;
+      camU(u);
+      gl.uniform1f(u.uClip, floorY);
+      const zW = zEnd + SETTLE + D * 0.55;                     // where it stands, ahead of where the camera stops
+      const sW = (W * 0.78 * (D * 0.55 + D) / F) / markW;     // world units per texture pixel: about 78% of the screen wide
+      glyphs.forEach((g, i) => {
+        const r0 = clamp01((st - 0.12 - i * 0.035) / 0.38);
+        if (r0 <= 0) return;
+        const rise = outE(r0);
+        const w = g.pw * sW, h = g.ph * sW;
+        const gx = (g.cx - markW / 2) * sW;
+        const gy = floorY + h * 0.5 - g.base * sW + lerp(-h * 1.05, 0, rise);
+        gl.uniform3f(u.uP, gx, gy, zW);
+        gl.uniform2f(u.uSz, w, h);
+        gl.uniform1f(u.uA, 0);
+        gl.uniform1f(u.uSeam, (1 - rise) * 1.8);
+        gl.uniform1f(u.uSheen, lerp(-0.6, 1.6, clamp01((st - 0.5 - i * 0.03) / 0.35)));
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, g.tex);
+        gl.uniform1i(u.uTex, 0);
+        const LAY = 16, depthW = h * 0.16 * rise;
+        for (let l = LAY; l >= 0; l--) {
+          const kz = l / LAY;
+          gl.uniform1f(u.uLz, kz * depthW);
+          if (l === 0) { gl.uniform3f(u.uTint, 0.94, 0.92, 0.89); gl.uniform1f(u.uFront, 1); }
+          else { const v = lerp(0.5, 0.12, kz); gl.uniform3f(u.uTint, v * 1.25, v * 0.3, v * 0.24); gl.uniform1f(u.uFront, 0); }
+          gl.uniform1f(u.uAlpha, Math.min(1, rise * 3));
+          draw(QUAD);
+        }
+      });
+    }
+
     // the title comes in at the end of the film, and leaves when the flight starts
     const tIn = ease(rest) * (1 - smooth(fly / 0.04));
     ui.style.opacity = tIn;
     ui.style.transform = `translateY(${(1 - ease(rest)) * 30}px)`;
     ui.style.visibility = tIn < 0.01 ? 'hidden' : '';
-    canvas.style.opacity = 1 - smooth((out - 0.4) / 0.6);
+    // the footer content over the last view
+    const fIn = smooth((st - 0.55) / 0.4);
+    if (foot) {
+      foot.style.opacity = fIn;
+      foot.style.transform = `translateY(${(1 - fIn) * 24}px)`;
+      foot.style.visibility = fIn < 0.01 ? 'hidden' : 'visible';
+    }
 
     canvas.style.cursor = live() ? 'none' : '';
     if (pill) {
