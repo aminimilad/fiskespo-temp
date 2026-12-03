@@ -250,9 +250,10 @@
 .case__visit--note { border-bottom: 0; color: var(--mute); }
 
 /* ---------------- WORK, WebGL film strip (front page) ---------------- */
-/* the section stays on screen while the film plays (js/works.js, SEG): intro 75vh, a pause to drag 50vh,
-   the flight through the skills 400vh, the fade out 50vh. Then it scrolls on. */
-.wg { position: relative; height: calc(100vh + 575vh); }
+/* the section stays on screen while the film plays (js/works.js, SEG): intro 75vh, a pause to drag 120vh,
+   the flight through the skills 600vh, the fade out 60vh. Then it scrolls on.
+   Full bleed: it runs past the page gutters to the edges of the screen. */
+.wg { position: relative; height: calc(100vh + 855vh); margin: 0 calc(-1 * var(--gut)); }
 /* on desktop with WebGL the skills live inside that scene, as 3D titles */
 @media (min-width: 861px) { .has-gl .skills { display: none; } }
 .wg__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }

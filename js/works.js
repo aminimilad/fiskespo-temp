@@ -33,7 +33,7 @@
       q = vec3(q.x * uRot.x - q.z * uRot.y, q.y, q.x * uRot.y + q.z * uRot.x);
       q = vec3(q.x, q.y * uRot.z - q.z * uRot.w, q.y * uRot.w + q.z * uRot.z);
       float w = uD + q.z;
-      return vec4(q.x * uF / (uRes.x * 0.5), (q.y * uF + uYo * w) / (uRes.y * 0.5), w - 20.0, w);
+      return vec4(q.x * uF / (uRes.x * 0.5), (q.y * uF + uYo * w) / (uRes.y * 0.5), w - 300.0, w);   // near plane at 150
     }`;
 
   const CARD_VS = `
@@ -79,7 +79,7 @@
   // the floor: a flat grid that can rise into wireframe mountains on both sides of the path (uAmp)
   const TERRAIN = `
     float terrain(vec2 p) {
-      float side = smoothstep(420.0, 1700.0, abs(p.x));
+      float side = smoothstep(560.0, 1900.0, abs(p.x));
       float n = 0.55 + 0.45 * sin(p.x * 0.0019 + p.y * 0.0011) * cos(p.y * 0.0016 - p.x * 0.0007);
       n += 0.28 * sin(p.x * 0.0057 + 1.3) * sin(p.y * 0.0049 + 0.7);
       n += 0.12 * sin(p.x * 0.013 - p.y * 0.011);
@@ -89,12 +89,13 @@
     attribute vec2 aPos;
     ${PROJ}
     ${TERRAIN}
-    uniform float uFloor, uNear, uFar, uX, uBase, uAmp, uOff;
+    uniform float uFloor, uNear, uFar, uX, uBase, uAmp, uOff, uEye;
     varying vec3 vW;
     varying float vH;
     void main() {
       vec3 p = vec3((aPos.x - 0.5) * uX, uFloor, uBase + mix(uNear, uFar, aPos.y));
-      vH = uAmp > 0.0 ? terrain(vec2(p.x + uOff, p.z)) * uAmp : 0.0;
+      // hills only rise out ahead: right in front of the lens the floor stays flat (no towering close-ups)
+      vH = uAmp > 0.0 ? terrain(vec2(p.x + uOff, p.z)) * uAmp * smoothstep(300.0, 2600.0, p.z - uEye) : 0.0;
       p.y += vH;
       vW = p;
       gl_Position = proj(p);
@@ -157,7 +158,7 @@
       // a band of light sweeps across the face as it passes
       c += uFront * 0.55 * exp(-pow((vUv.x - uSheen) * 5.0, 2.0)) * smoothstep(0.0, 1.0, vUv.y + 0.3);
       // fog: out of the dark far away, and gone before the camera reaches it
-      float fog = smoothstep(9500.0, 5200.0, vDepth) * smoothstep(700.0, 1500.0, vDepth);
+      float fog = smoothstep(11000.0, 7000.0, vDepth) * smoothstep(700.0, 1500.0, vDepth);
       gl_FragColor = vec4(c, a * uAlpha * fog);
     }`;
 
@@ -199,7 +200,7 @@
   }
   const CAM = ['uRes', 'uF', 'uD', 'uYo', 'uCam', 'uRot'];
   const CP = program(CARD_VS, CARD_FS, [...CAM, 'uC', 'uS', 'uMir', 'uFloor', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uSeam', 'uAlpha']);
-  const FP = program(FLOOR_VS, FLOOR_FS, [...CAM, 'uFloor', 'uNear', 'uFar', 'uX', 'uOff', 'uCell', 'uCol', 'uReveal', 'uRest', 'uBase', 'uAmp']);
+  const FP = program(FLOOR_VS, FLOOR_FS, [...CAM, 'uFloor', 'uNear', 'uFar', 'uX', 'uOff', 'uCell', 'uCol', 'uReveal', 'uRest', 'uBase', 'uAmp', 'uEye']);
   const TP = program(TEXT_VS, TEXT_FS, [...CAM, 'uP', 'uSz', 'uA', 'uLz', 'uTex', 'uTint', 'uAlpha', 'uSheen', 'uFront']);
   const SP = program(SKY_VS, SKY_FS, [...CAM, 'uFloor', 'uZ', 'uX', 'uGlow', 'uTime']);
   if (!CP || !FP || !TP || !SP) { noGl(); return; }
@@ -308,7 +309,7 @@
 
   /* ---------- layout ---------- */
   let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, F = 1400, yo = 0, floorY = 0;
-  const GAP = 1500, READ = 2700;          // credits: spacing along the path, and how far ahead each is read
+  const GAP = 1500, READ = 4300;          // credits: spacing along the path, and how far ahead each is read
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -324,7 +325,7 @@
 
   /* ---------- the film: how far it has played, from the scroll ---------- */
   // The section is 100vh plus these stretches (in screen heights), set in CSS: --wg-len
-  const SEG = { intro: 0.75, rest: 0.5, flight: 4.0, outro: 0.5 };
+  const SEG = { intro: 0.75, rest: 1.2, flight: 6.0, outro: 0.6 };
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
   const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
   const outE = (v) => 1 - Math.pow(1 - v, 3);
@@ -446,7 +447,7 @@
     const cam = [lerp(-cw * 0.9, 0, lv), lerp(floorY, 0, lv), lerp(ch * 1.4, 0, lv)];
     // the flight: forward along the path, a little higher, drifting like a crane shot
     const lift = smooth(fly / 0.12);
-    const zEnd = (credits.length - 1) * GAP + READ + 1600;
+    const zEnd = (credits.length - 0.5) * GAP + F + 900;   // the last title has passed
     cam[2] += fly * zEnd;
     cam[1] += lift * ch * 0.55;
     pitch += -0.07 * lift + 0.035 * Math.sin(fly * Math.PI * 3);
@@ -542,6 +543,7 @@
     gl.uniform1f(f.uBase, cam[2]);
     gl.uniform1f(f.uOff, cur);
     gl.uniform1f(f.uAmp, amp);
+    gl.uniform1f(f.uEye, eyeZ);
     gl.uniform1f(f.uCell, Math.round(ch / 3.5));
     gl.uniform3f(f.uCol, 0.86, 0.13, 0.09);
     gl.uniform1f(f.uReveal, reveal);
@@ -563,14 +565,14 @@
         if (!c.tex) continue;
         const zk = READ + k * GAP;                             // where the title stands
         const depth = zk - eyeZ;
-        if (depth < 600 || depth > 10000) continue;
+        if (depth < 600 || depth > 12000) continue;
         // its own window: comes out of the dark ahead, holds while it is read, gone before the camera reaches it
-        const vin = smooth((READ + GAP * 0.55 - depth) / (GAP * 0.4));
-        const vout = smooth((depth - (READ - GAP * 0.5)) / (GAP * 0.4));
+        const vin = smooth((READ + GAP * 0.5 - depth) / (GAP * 0.25));
+        const vout = smooth((depth - (READ - GAP * 0.5)) / (GAP * 0.25));
         const vis = vin * vout;
         if (vis <= 0.001) continue;
         const side = c.side;
-        const k1 = Math.min((ch * 0.8) / BIG, 1700 / c.pw);   // world units per texture pixel
+        const k1 = Math.min((ch * 1.05) / BIG, 2300 / c.pw);   // world units per texture pixel
         const w = c.pw * k1, h = c.ph * k1;
         const yawB = c.opener ? 0 : side * -0.38;
         const x = side * W * 0.22;
@@ -578,7 +580,7 @@
         const grow = outE(vin);                                // extrudes out of the face as it arrives
         const depthW = BIG * k1 * 0.3 * grow;
         const rise = (1 - grow) * -ch * 0.3;
-        const m = clamp01((READ + GAP * 0.55 - depth) / (GAP * 1.05));
+        const m = clamp01((READ + GAP * 0.5 - depth) / GAP);
         gl.uniform3f(u.uP, x, y + rise, zk);
         gl.uniform2f(u.uSz, w, h);
         gl.uniform1f(u.uA, yawB);
