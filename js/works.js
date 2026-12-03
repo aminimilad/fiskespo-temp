@@ -1,5 +1,5 @@
-/* WORK on the front page: a WebGL film strip driven by the page scroll.
-   The covers sit on a gentle arc; scrolling slides them sideways, bends them with the speed and splits
+/* WORK on the front page: an endless WebGL film strip you drag (or swipe sideways).
+   The covers sit on a gentle arc; dragging slides them sideways, bends them with the speed and splits
    the colour a little. The one in the middle is in full colour, the rest fall back to grey, and its title
    is set large over it. Click a cover to open the project.
    Phones (and browsers without WebGL) get the plain list of cards from the HTML instead. */
@@ -111,9 +111,9 @@
   const tNum = ui.querySelector('.wg__num');
   const tType = ui.querySelector('.wg__type');
   let shown = -1;
-  function setTitle(i) {
+  function setTitle(i, v = 0) {
     if (i === shown) return;
-    const dir = i > shown ? 1 : -1;
+    const dir = v < 0 ? -1 : 1;
     shown = i;
     const a = links[i];
     const fill = () => {
@@ -129,26 +129,69 @@
     gsap.fromTo([tNum, tType], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, delay: 0.15, overwrite: true });
   }
 
-  /* ---------- scroll ---------- */
+  /* ---------- drag, sideways wheel, endless loop ---------- */
+  // cur/tgt run without bounds; each cover's position is wrapped into one loop length, so it never ends.
   let cur = 0, tgt = 0, vel = 0, mx = -1, my = -1, hover = -1;
-  const progress = () => {
-    const r = sec.getBoundingClientRect();
-    const span = r.height - innerHeight;
-    return span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-  };
+  let down = false, moved = 0, lastX = 0, lastT = 0, flick = 0, idle = 0;
   const pill = document.querySelector('.wl__cursor');
-  canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (pill) { pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; } });
-  canvas.addEventListener('pointerleave', () => { mx = my = -1; });
-  canvas.addEventListener('click', () => { if (hover >= 0) links[hover].click(); });
+  const snap = () => { tgt = Math.round(tgt / step) * step; };
+  const local = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    down = true; moved = 0; lastX = e.clientX; lastT = performance.now(); flick = 0;
+    canvas.setPointerCapture(e.pointerId);
+    sec.classList.add('is-drag');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    local(e);
+    if (pill) { pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; }
+    if (!down) return;
+    const dx = e.clientX - lastX, now = performance.now();
+    moved += Math.abs(dx);
+    tgt -= dx * 1.5;
+    flick = flick * 0.6 + (dx / Math.max(1, now - lastT)) * 0.4;   // px per ms
+    lastX = e.clientX; lastT = now; idle = 0;
+  });
+  const release = () => {
+    if (!down) return;
+    down = false;
+    sec.classList.remove('is-drag');
+    tgt -= flick * 260;                                        // throw
+    snap();
+  };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('pointerleave', () => { if (!down) mx = my = -1; });
+  canvas.addEventListener('click', () => { if (moved < 6 && hover >= 0) links[hover].click(); });
+
+  // a sideways swipe on the trackpad moves the strip; an up/down scroll is left to the page
+  let wheelT;
+  canvas.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    tgt += e.deltaX * 1.2; idle = 0;
+    clearTimeout(wheelT); wheelT = setTimeout(snap, 140);
+  }, { passive: false });
+
+  addEventListener('keydown', (e) => {
+    const r = sec.getBoundingClientRect();
+    if (r.bottom < innerHeight * 0.3 || r.top > innerHeight * 0.7) return;
+    if (e.key === 'ArrowRight') { tgt = Math.round(tgt / step + 1) * step; idle = 0; }
+    if (e.key === 'ArrowLeft') { tgt = Math.round(tgt / step - 1) * step; idle = 0; }
+  });
+
+  const mod = (n, m) => ((n % m) + m) % m;
 
   function frame() {
     requestAnimationFrame(frame);
     if (!desktop.matches) return;
     const r = sec.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;           // off screen: nothing to draw
-    tgt = progress() * (N - 1) * step;
+    // left alone for a while, it moves on to the next project by itself
+    if (!down && !reduce && ++idle > 330) { idle = 0; tgt = Math.round(tgt / step + 1) * step; }
     const prev = cur;
-    cur += (tgt - cur) * (reduce ? 1 : 0.09);
+    cur += (tgt - cur) * (reduce ? 1 : (down ? 0.18 : 0.075));
     vel += ((cur - prev) - vel) * 0.2;
 
     gl.clearColor(0, 0, 0, 0);
@@ -157,10 +200,11 @@
     gl.uniform1f(U.uVel, Math.max(-60, Math.min(60, vel * 1.4)));
     gl.uniform1f(U.uArc, H * 0.12);
 
-    const mid = Math.round(cur / step);
+    const L = N * step;
+    const mid = mod(Math.round(cur / step), N);
     hover = -1;
     for (let i = 0; i < N; i++) {
-      const x = i * step - cur;                                // centre, px from the middle of the screen
+      const x = mod(i * step - cur + L / 2, L) - L / 2;        // centre, px from the middle of the screen, wrapped
       if (Math.abs(x) > W * 0.5 + cw) continue;
       const d = Math.abs(x) / step;
       const c = covers[i];
@@ -171,7 +215,6 @@
       const w = cw * sc, h = ch * sc;
       const nx = x / (W * 0.5);
       const y = -nx * nx * H * 0.12;
-      // hit test against the unbent rectangle (y flips: screen y grows downward)
       if (mx >= 0 && mx > W / 2 + x - w / 2 && mx < W / 2 + x + w / 2 && my > H / 2 - y - h / 2 && my < H / 2 - y + h / 2) hover = i;
       gl.uniform2f(U.uCenter, x, 0);
       gl.uniform2f(U.uSize, w, h);
@@ -185,9 +228,12 @@
       gl.uniform1i(U.uTex, 0);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     }
-    canvas.style.cursor = hover >= 0 ? 'none' : '';
-    if (pill) pill.classList.toggle('is-on', hover >= 0);
-    setTitle(Math.max(0, Math.min(N - 1, mid)));
+    if (pill) {
+      const label = down && moved > 6 ? 'Drag' : (hover >= 0 ? 'See project' : 'Drag');
+      if (pill.textContent !== label) pill.textContent = label;
+      pill.classList.toggle('is-on', mx >= 0);
+    }
+    setTitle(mid, vel);
   }
 
   resize();
