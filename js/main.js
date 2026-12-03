@@ -87,7 +87,7 @@
   /* ---------- SMOOTH SCROLL ---------- */
   let lenis = null;
   if (window.Lenis && !reduce) {
-    lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1 });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -335,8 +335,7 @@
   const card = $('.wl__card');
   if (card && !phone) {
     const cover = $('.wl__cover', card);
-    const date = $('.wl__date', card);
-    const pushX = wlItems.map((it) => gsap.quickTo(it, 'x', { duration: 0.6, ease: 'power2.out' }));
+        const pushX = wlItems.map((it) => gsap.quickTo(it, 'x', { duration: 0.6, ease: 'power2.out' }));
     let cur = -1;
     const activate = (i) => {
       if (i === cur) return;
@@ -345,7 +344,7 @@
       cur = i;
       if (i < 0) { gsap.to(card, { opacity: 0, duration: 0.25, ease: 'power2.in' }); return; }
       wlItems[i].classList.add('is-on');
-      const fill = () => { cover.src = wlItems[i].dataset.img; date.textContent = wlItems[i].dataset.date; card.href = wlItems[i].getAttribute('href'); };
+      const fill = () => { cover.src = wlItems[i].dataset.img; card.href = wlItems[i].getAttribute('href'); };
       if (first) { fill(); gsap.to(card, { opacity: 1, duration: 0.4, ease: 'power2.out' }); }
       else gsap.to(card, { opacity: 0, duration: 0.18, ease: 'power2.in', onComplete: () => { fill(); gsap.to(card, { opacity: 1, duration: 0.3, ease: 'power2.out' }); } });
     };

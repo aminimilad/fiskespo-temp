@@ -107,7 +107,9 @@
 .case__thumbs-in { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s2); will-change: transform; }
 .case__thumbs button {
   display: block;
-  width: 100%;
+  width: 80%;
+  transform-origin: 100% 50%;
+  will-change: transform;
   padding: 0;
   border: 0;
   background: none;
@@ -163,7 +165,7 @@
 .wl__list {
   display: flex;
   flex-direction: column;
-  padding: 50vh 0 calc(50vh - 64px);
+  padding: var(--s5) 0 calc(50vh - 64px);
 }
 .wl__item {
   width: 100%;
@@ -190,7 +192,7 @@
 }
 .wl__card {
   display: block;
-  width: min(30vw, 440px);
+  width: min(42vw, 680px);
   opacity: 0;
   cursor: none;
   will-change: transform;
@@ -198,10 +200,10 @@
 }
 .wl__meta {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 0.6rem;
   font-size: 12px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--mute);
 }

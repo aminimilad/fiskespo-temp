@@ -20,29 +20,39 @@
   $('.menu').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  /* gallery (luke-baffait): wheel or drag moves the strip; the thumbnail nearest the middle
-     grows, lights up and fills the big frame */
+  /* gallery (luke-baffait): wheel, drag or hover-scroll moves the strip, and it never ends: the
+     thumbnails repeat, and when you pass the last one the first comes round again. The one nearest
+     the middle grows, lights up and fills the big frame. */
   const strip = $('.case__thumbs');
   const inner = $('.case__thumbs-in');
+  const originals = $$('button', inner);
+  const N = originals.length;
+  const COPIES = 5, MID = 2;
+  for (let c = 1; c < COPIES; c++) originals.forEach((b) => {
+    const k = b.cloneNode(true);
+    k.setAttribute('aria-hidden', 'true');
+    k.tabIndex = -1;
+    inner.appendChild(k);
+  });
   const thumbs = $$('button', inner);
   const [selA, selB] = $$('.case__sel img');
-  let y = 0, target = 0, min = 0, max = 0, active = -1, front = selA, back = selB;
+  let y = 0, target = 0, setH = 0, active = -1, front = selA, back = selB;
 
   function measure() {
     const h = strip.clientHeight;
     const first = thumbs[0].offsetHeight;
-    const last = thumbs[thumbs.length - 1];
     inner.style.paddingBlock = `${h / 2 - first / 2}px`;
-    max = 0;
-    min = -(last.offsetTop + last.offsetHeight / 2 - thumbs[0].offsetTop - first / 2);
-    target = Math.min(max, Math.max(min, target));
+    const old = setH;
+    setH = thumbs[N].offsetTop - thumbs[0].offsetTop;
+    if (!old) { y = target = -setH * MID; }
+    else { const k = setH / old; y *= k; target *= k; }
   }
 
   function show(i) {
     if (i === active) return;
     active = i;
-    thumbs.forEach((t, k) => t.classList.toggle('is-on', k === i));
-    const src = thumbs[i].querySelector('img').src;
+    thumbs.forEach((t, k) => t.classList.toggle('is-on', k % N === i));
+    const src = originals[i].querySelector('img').src;
     if (front.src === src) return;
     back.src = src;
     back.alt = front.alt;
@@ -50,11 +60,16 @@
     if (reduce || !window.gsap) { front.style.opacity = 1; back.style.opacity = 0; return; }
     gsap.set(front, { zIndex: 2 });
     gsap.set(back, { zIndex: 1 });
-    gsap.fromTo(front, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'power3.out', overwrite: true });
+    gsap.fromTo(front, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.7, ease: 'power3.out', overwrite: true });
   }
 
   function frame() {
-    y += (target - y) * (reduce ? 1 : 0.1);
+    y += (target - y) * (reduce ? 1 : 0.16);
+    // keep the middle copy in view: jump one whole set, which looks identical
+    if (setH) {
+      if (y > -setH * (MID - 0.5)) { y -= setH; target -= setH; }
+      else if (y < -setH * (MID + 0.5)) { y += setH; target += setH; }
+    }
     inner.style.transform = `translate3d(0, ${y}px, 0)`;
     const box = strip.getBoundingClientRect();
     const mid = box.top + box.height / 2;
@@ -64,31 +79,30 @@
       const d = Math.abs(r.top + r.height / 2 - mid);
       if (d < bestD) { bestD = d; best = i; }
       const k = Math.max(0, 1 - d / (box.height * 0.45)) ** 3;
-      t.style.width = `${72 + k * 28}%`;
+      t.style.transform = `scale(${0.9 + k * 0.35})`;
     });
-    show(best);
+    show(best % N);
     requestAnimationFrame(frame);
   }
 
   const desktop = matchMedia('(min-width: 861px)');
-  if (strip && thumbs.length) {
+  if (strip && N) {
     measure();
     addEventListener('resize', measure);
     $$('img', inner).forEach((img) => img.complete || img.addEventListener('load', measure, { once: true }));
-    const move = (dy) => { target = Math.min(max, Math.max(min, target - dy)); };
-    // wheel anywhere over the gallery side moves the strip
+    const move = (dy) => { target -= dy; };
+    // wheel or trackpad over the strip, or anywhere on the gallery side, rolls the images
     addEventListener('wheel', (e) => {
       if (!desktop.matches || e.target.closest('.case__info')) return;
       e.preventDefault();
-      move(e.deltaY * 0.6);
+      move((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 32 : 1));
     }, { passive: false });
     let dragY = null;
     strip.addEventListener('pointerdown', (e) => { dragY = e.clientY; strip.setPointerCapture(e.pointerId); });
     strip.addEventListener('pointermove', (e) => { if (dragY === null) return; move(dragY - e.clientY); dragY = e.clientY; });
     strip.addEventListener('pointerup', () => { dragY = null; });
-    thumbs.forEach((t, i) => t.addEventListener('click', () => {
-      target = Math.min(max, Math.max(min, -(t.offsetTop - thumbs[0].offsetTop)));
-      show(i);
+    thumbs.forEach((t) => t.addEventListener('click', () => {
+      target = -(t.offsetTop - thumbs[0].offsetTop);
     }));
     requestAnimationFrame(frame);
   }
