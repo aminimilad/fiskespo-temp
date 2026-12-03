@@ -250,8 +250,11 @@
 .case__visit--note { border-bottom: 0; color: var(--mute); }
 
 /* ---------------- WORK, WebGL film strip (front page) ---------------- */
-/* the extra 75vh is the hold: the section stays on screen while the opening film plays, then scrolls on */
-.wg { position: relative; height: calc(100vh + 75vh); }
+/* the section stays on screen while the film plays (js/works.js, SEG): intro 75vh, a pause to drag 50vh,
+   the flight through the skills 400vh, the fade out 50vh. Then it scrolls on. */
+.wg { position: relative; height: calc(100vh + 575vh); }
+/* on desktop with WebGL the skills live inside that scene, as 3D titles */
+@media (min-width: 861px) { .has-gl .skills { display: none; } }
 .wg__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .wg__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: none; touch-action: pan-y; user-select: none; }
 .wg.is-drag .wl__cursor, .is-drag ~ .wl__cursor { transform: translate(-50%, -50%) scale(0.85); }
