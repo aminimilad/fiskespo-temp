@@ -504,7 +504,7 @@
     const yoNow = yo * (1 - lift);
     const reveal = lerp(0, F * 9, outE(clamp01(film / 0.62))) + (film > 0.62 ? 1e7 : 0);
     const rest = clamp01((film - 0.8) / 0.2);
-    const amp = ease(clamp01((fly - 0.04) / 0.3)) * ch * 1.5;  // the floor rising into hills
+    const amp = 0;                                             // the floor stays flat (no hills)
     const eyeZ = cam[2] - D;
 
     // ---- covers: wrapped x, the ones off centre step back into the room, each rising (and later sinking) in turn
