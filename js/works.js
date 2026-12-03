@@ -1,6 +1,7 @@
 /* WORK on the front page: an endless row of flat covers standing over a red grid floor, in real perspective.
+   Scrolling into it plays a short film: the camera hangs high over the floor while the grid scans out,
+   swoops down and levels off, and the covers rise out of the floor one by one. Then it holds still.
    Drag it (or swipe sideways) and it loops for ever; the floor moves with it and mirrors the covers.
-   Hover a cover and it behaves like water: rings run out from the cursor and bend the image under them.
    Click a cover to open the project.
    Phones (and browsers without WebGL) get the plain list of cards from the HTML instead. */
 (() => {
@@ -17,13 +18,19 @@
   if (!gl || !gl.getExtension('OES_standard_derivatives')) { noGl(); return; }
 
   /* ---------- shaders ---------- */
-  // one projection for everything: world units are pixels at depth 0, camera level, horizon lifted by uYo
+  // One camera for everything. World units are pixels at depth 0. The camera orbits a look-at point (uCam)
+  // at distance uD, turned by yaw then pitch; at rest it is level, straight on, at distance uF.
   const PROJ = `
     uniform vec2 uRes;
-    uniform float uF, uYo;
+    uniform float uF, uD, uYo;
+    uniform vec3 uCam;
+    uniform vec4 uRot;        // cos yaw, sin yaw, cos pitch, sin pitch
     vec4 proj(vec3 p) {
-      float w = uF + p.z;
-      return vec4(p.x * uF / (uRes.x * 0.5), (p.y * uF + uYo * w) / (uRes.y * 0.5), 0.0, w);
+      vec3 q = p - uCam;
+      q = vec3(q.x * uRot.x - q.z * uRot.y, q.y, q.x * uRot.y + q.z * uRot.x);
+      q = vec3(q.x, q.y * uRot.z - q.z * uRot.w, q.y * uRot.w + q.z * uRot.z);
+      float w = uD + q.z;
+      return vec4(q.x * uF / (uRes.x * 0.5), (q.y * uF + uYo * w) / (uRes.y * 0.5), 0.0, w);
     }`;
 
   const CARD_VS = `
@@ -33,53 +40,36 @@
     uniform vec2 uS;          // its size
     uniform float uMir, uFloor;
     varying vec2 vUv;
+    varying float vY;
     void main() {
       vec3 p = vec3(uC.x + (aPos.x - 0.5) * uS.x, uC.y + (aPos.y - 0.5) * uS.y, uC.z);
       if (uMir > 0.5) p.y = 2.0 * uFloor - p.y;            // the reflection in the floor
       vUv = aPos;
+      vY = p.y;
       gl_Position = proj(p);
     }`;
   const CARD_FS = `
     precision highp float;
     uniform sampler2D uTex;
-    uniform float uImgA, uBoxA, uFocus, uReady, uMir, uVel, uTime;
-    uniform vec4 uDrop[5];    // x, y, age (s), strength
-    uniform vec3 uFinger;     // x, y, strength: the cursor resting in the water
+    uniform float uImgA, uBoxA, uFocus, uReady, uMir, uVel, uFloor, uSeam, uAlpha;
     varying vec2 vUv;
+    varying float vY;
     void main() {
-      vec2 asp = vec2(uBoxA, 1.0);
-      vec2 disp = vec2(0.0);
-      float sh = 0.0;
-      // rings from where the finger went in
-      for (int i = 0; i < 5; i++) {
-        vec4 d = uDrop[i];
-        if (d.w <= 0.0) continue;
-        vec2 q = (vUv - d.xy) * asp;
-        float r = length(q);
-        float k = r - d.z * 0.42;
-        float env = exp(-d.z * 1.6) * d.w;
-        float wv = sin(k * 64.0) * exp(-k * k * 70.0) * env;
-        disp += (q / max(r, 1e-4)) / asp * wv * 0.014;
-        sh += wv;
-      }
-      // a slow ripple around the resting finger
-      vec2 q = (vUv - uFinger.xy) * asp;
-      float r = length(q);
-      float wv = sin(r * 48.0 - uTime * 4.5) * exp(-r * 5.5) * uFinger.z;
-      disp += (q / max(r, 1e-4)) / asp * wv * 0.008;
-      sh += wv * 0.6;
-
-      vec2 uv = vUv + disp - 0.5;
+      // the floor cuts the cover while it rises through it
+      if (uMir < 0.5 && vY < uFloor) discard;
+      if (uMir > 0.5 && vY > uFloor) discard;
+      vec2 uv = vUv - 0.5;
       if (uImgA > uBoxA) uv.x *= uBoxA / uImgA; else uv.y *= uImgA / uBoxA;
       uv = uv * 0.96 + 0.5;
       float s = clamp(uVel * 0.0006, -0.008, 0.008);
       vec3 c = vec3(texture2D(uTex, uv + vec2(s, 0.0)).r, texture2D(uTex, uv).g, texture2D(uTex, uv - vec2(s, 0.0)).b);
-      c += sh * 0.09;                                       // light catching the crests
       float g = dot(c, vec3(0.299, 0.587, 0.114));
       c = mix(mix(vec3(g), c, 0.35) * 0.42, c, uFocus);
       c = mix(vec3(0.05, 0.04, 0.04), c, uReady);
-      float a = 1.0;
-      if (uMir > 0.5) a = 0.3 * (1.0 - smoothstep(0.0, 0.55, vUv.y));
+      // a red seam of light where it comes out of the floor
+      c += vec3(0.95, 0.16, 0.1) * exp(-abs(vY - uFloor) / 10.0) * uSeam;
+      float a = uAlpha;
+      if (uMir > 0.5) a *= 0.3 * (1.0 - smoothstep(0.0, 0.55, vUv.y));
       gl_FragColor = vec4(c, a);
     }`;
 
@@ -95,18 +85,23 @@
     }`;
   const FLOOR_FS = `#extension GL_OES_standard_derivatives : enable
     precision highp float;
-    uniform float uOff, uCell, uFar, uNear;
+    uniform float uOff, uCell, uFar, uNear, uReveal, uRest;
     uniform vec3 uCol;
     varying vec3 vW;
     void main() {
       vec2 c = vec2(vW.x + uOff, vW.z) / uCell;
       vec2 f = abs(fract(c - 0.5) - 0.5) / fwidth(c);
       float line = 1.0 - min(min(f.x, f.y), 1.0);
-      float far = smoothstep(uFar, 0.0, vW.z)                  // fades towards the horizon
-                * smoothstep(uNear, uNear * 0.35, vW.z);        // and out before the bottom edge
+      // at rest: fade to the horizon and out before the bottom edge; in flight the whole floor shows
+      float far = smoothstep(uFar, 0.0, vW.z);
+      float near = mix(1.0, smoothstep(uNear, uNear * 0.35, vW.z), uRest);
       float glow = exp(-vW.x * vW.x / 9.0e5) * exp(-max(vW.z, 0.0) / 1400.0);
-      float a = line * far * (0.42 + 0.5 * glow) + glow * 0.05 * far;
-      gl_FragColor = vec4(uCol, a);
+      // the scan: the grid draws itself outwards from under the covers, led by a bright ring
+      float rr = length(vW.xz);
+      float shown = smoothstep(uReveal, uReveal - 500.0, rr);
+      float ring = exp(-pow((rr - uReveal) / 70.0, 2.0)) * (1.0 - uRest);
+      float a = (line * (0.42 + 0.5 * glow) + glow * 0.05) * shown + ring * (0.12 + line * 0.9);
+      gl_FragColor = vec4(uCol, a * far * near);
     }`;
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -120,8 +115,9 @@
     names.forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
     return { p, u, a: gl.getAttribLocation(p, 'aPos') };
   }
-  const CP = program(CARD_VS, CARD_FS, ['uRes', 'uF', 'uYo', 'uC', 'uS', 'uMir', 'uFloor', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uTime', 'uDrop', 'uFinger']);
-  const FP = program(FLOOR_VS, FLOOR_FS, ['uRes', 'uF', 'uYo', 'uFloor', 'uNear', 'uFar', 'uX', 'uOff', 'uCell', 'uCol', 'uNear']);
+  const CAM = ['uRes', 'uF', 'uD', 'uYo', 'uCam', 'uRot'];
+  const CP = program(CARD_VS, CARD_FS, [...CAM, 'uC', 'uS', 'uMir', 'uFloor', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uSeam', 'uAlpha']);
+  const FP = program(FLOOR_VS, FLOOR_FS, [...CAM, 'uFloor', 'uNear', 'uFar', 'uX', 'uOff', 'uCell', 'uCol', 'uReveal', 'uRest']);
   if (!CP || !FP) { noGl(); return; }
 
   // a 20 x 20 grid, shared by covers and floor
@@ -149,7 +145,7 @@
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([12, 10, 10, 255]));
-    const c = { tex, aspect: 1.6, ready: 0, focus: 0, finger: 0, fx: 0.5, fy: 0.5, drops: [] };
+    const c = { tex, aspect: 1.6, ready: 0, focus: 0 };
     const img = new Image();
     img.onload = () => {
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -166,7 +162,7 @@
   });
 
   /* ---------- layout ---------- */
-  let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, F = 1400, yo = 0, cy = 0, floorY = 0;
+  let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, F = 1400, yo = 0, floorY = 0;
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -175,11 +171,24 @@
     cw = Math.min(W * 0.4, 720); ch = cw / 1.6; step = cw * 1.18;
     F = Math.max(W, 1100) * 1.05;          // focal length: wide enough to feel like a room, not a fisheye
     yo = H * 0.1;                          // lift the horizon so the floor gets room below
-    cy = 0;
     floorY = -ch / 2 - Math.max(18, ch * 0.06);
   }
-  // where a point lands on screen (px from the top left) and how much it shrinks with depth
+  // where a point lands on screen (px from the top left) and how much it shrinks with depth: camera at rest
   const toScreen = (x, y, z) => { const s = F / (F + z); return { x: W / 2 + x * s, y: H / 2 - (y * s + yo), s }; };
+
+  /* ---------- the film: how far it has played, from the scroll ---------- */
+  // 0 when the section's top meets the bottom of the screen, 1 when the hold (the extra height) is used up
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
+  const outE = (v) => 1 - Math.pow(1 - v, 3);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  function scrollFilm() {
+    const r = sec.getBoundingClientRect();
+    const hold = Math.max(1, r.height - innerHeight);
+    if (r.top > 0) return 0.45 * clamp01(1 - r.top / innerHeight);   // coming into view
+    return 0.45 + 0.55 * clamp01(-r.top / hold);                       // held on screen
+  }
+  let film = reduce ? 1 : 0;
 
   /* ---------- the title under the middle cover ---------- */
   const ui = sec.querySelector('.wg__ui');
@@ -212,9 +221,10 @@
   const pill = document.querySelector('.wl__cursor');
   const snap = () => { tgt = Math.round(tgt / step) * step; };
   const local = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+  const live = () => film > 0.97;          // drag and click once the film has played
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !live()) return;
     down = true; moved = 0; lastX = e.clientX; lastT = performance.now(); flick = 0;
     canvas.setPointerCapture(e.pointerId);
     sec.classList.add('is-drag');
@@ -244,7 +254,7 @@
   // a sideways swipe on the trackpad moves the strip; an up/down scroll is left to the page
   let wheelT;
   canvas.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || !live()) return;
     e.preventDefault();
     tgt += e.deltaX * 1.2; idle = 0;
     clearTimeout(wheelT); wheelT = setTimeout(snap, 140);
@@ -252,28 +262,36 @@
 
   addEventListener('keydown', (e) => {
     const r = sec.getBoundingClientRect();
-    if (r.bottom < innerHeight * 0.3 || r.top > innerHeight * 0.7) return;
+    if (!live() || r.bottom < innerHeight * 0.3 || r.top > innerHeight * 0.7) return;
     if (e.key === 'ArrowRight') { tgt = Math.round(tgt / step + 1) * step; idle = 0; }
     if (e.key === 'ArrowLeft') { tgt = Math.round(tgt / step - 1) * step; idle = 0; }
   });
 
   const mod = (n, m) => ((n % m) + m) % m;
-  const dropBuf = new Float32Array(20);
-  let lastDrop = 0, lastHover = -1;
 
-  function frame(now) {
+  function frame() {
     requestAnimationFrame(frame);
     if (!desktop.matches) return;
     const r = sec.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return;           // off screen: nothing to draw
-    const t = now / 1000;
+    film = reduce ? 1 : film + (scrollFilm() - film) * 0.07;
+    if (Math.abs(1 - film) < 0.002) film = 1;
+
     // left alone for a while, it moves on to the next project by itself (not while someone hovers a cover)
-    if (!down && !reduce && hover < 0 && ++idle > 330) { idle = 0; tgt = Math.round(tgt / step + 1) * step; }
+    if (live() && !down && !reduce && hover < 0 && ++idle > 330) { idle = 0; tgt = Math.round(tgt / step + 1) * step; }
     const prev = cur;
     cur += (tgt - cur) * (reduce ? 1 : (down ? 0.18 : 0.075));
     vel += ((cur - prev) - vel) * 0.2;
 
-    // lay the covers out: wrapped x, the ones off centre step back into the room
+    /* the camera through the film */
+    const fly = ease(clamp01((film - 0.08) / 0.8));            // high over the floor -> level and straight on
+    const yaw = lerp(-0.42, 0, fly), pitch = lerp(-1.18, 0, fly);
+    const D = lerp(F * 2.3, F, fly);
+    const cam = [lerp(-cw * 0.9, 0, fly), lerp(floorY, 0, fly), lerp(ch * 1.4, 0, fly)];
+    const reveal = lerp(0, F * 9, outE(clamp01(film / 0.62)));  // the grid scanning out
+    const rest = clamp01((film - 0.8) / 0.2);
+
+    // lay the covers out: wrapped x, the ones off centre step back into the room, each rising in its turn
     const L = N * step;
     const mid = mod(Math.round(cur / step), N);
     const list = [];
@@ -281,62 +299,52 @@
       const x = mod(i * step - cur + L / 2, L) - L / 2;
       const d = Math.min(1.6, Math.abs(x) / step);
       const z = d * ch * 0.9;
-      const sp = toScreen(x, cy, z);
+      const sp = toScreen(x, 0, z);
       const sw = cw * sp.s, shh = ch * sp.s;
-      if (sp.x + sw / 2 < -40 || sp.x - sw / 2 > W + 40) continue;
-      list.push({ i, x, z, sp, sw, sh: shh });
+      if (rest > 0.99 && (sp.x + sw / 2 < -40 || sp.x - sw / 2 > W + 40)) continue;
+      const rise = outE(clamp01((film - 0.36 - d * 0.1) / 0.36));
+      if (rise <= 0) continue;
+      const y = lerp(floorY - ch / 2 - 4, 0, rise);
+      list.push({ i, x, y, z, sp, sw, sh: shh, rise });
     }
     list.sort((a, b) => b.z - a.z);                            // far ones first
 
-    // which cover the cursor is over (nearest wins), and where on it
+    // which cover the cursor is over (nearest wins)
     hover = -1;
-    let hu = 0, hv = 0;
-    for (const o of list) {
+    if (live()) for (const o of list) {
       const l = o.sp.x - o.sw / 2, tp = o.sp.y - o.sh / 2;
-      if (mx >= l && mx <= l + o.sw && my >= tp && my <= tp + o.sh) { hover = o.i; hu = (mx - l) / o.sw; hv = 1 - (my - tp) / o.sh; }
+      if (mx >= l && mx <= l + o.sw && my >= tp && my <= tp + o.sh) hover = o.i;
     }
-    // the finger in the water: a drop as it goes in, then more as it moves
-    if (hover >= 0 && !down) {
-      const c = covers[hover];
-      const dist = Math.hypot(hu - c.fx, hv - c.fy);
-      if (hover !== lastHover || (dist > 0.035 && now - lastDrop > 70)) {
-        c.drops.push({ x: hu, y: hv, t0: t, a: hover !== lastHover ? 1 : Math.min(1, 0.35 + dist * 6) });
-        if (c.drops.length > 5) c.drops.shift();
-        lastDrop = now;
-      }
-      c.fx = hu; c.fy = hv;
-    }
-    lastHover = down ? -1 : hover;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    const camU = (u) => {
+      gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uF, F); gl.uniform1f(u.uD, D); gl.uniform1f(u.uYo, yo);
+      gl.uniform3f(u.uCam, cam[0], cam[1], cam[2]);
+      gl.uniform4f(u.uRot, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
+    };
 
-    // covers: reflections first (under the grid), then the floor, then the covers themselves
+    // reflections first (under the grid), then the floor, then the covers themselves
     const drawCovers = (mir) => {
       use(CP);
       const u = CP.u;
-      gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uF, F); gl.uniform1f(u.uYo, yo);
+      camU(u);
       gl.uniform1f(u.uFloor, floorY); gl.uniform1f(u.uMir, mir ? 1 : 0);
       gl.uniform1f(u.uVel, Math.max(-60, Math.min(60, vel * 1.4)));
-      gl.uniform1f(u.uTime, t);
       for (const o of list) {
         const c = covers[o.i];
         if (!mir) {
           c.focus += ((o.i === mid ? 1 : 0) - c.focus) * 0.08;
           if (c.loaded) c.ready = Math.min(1, c.ready + 0.04);
-          c.finger += ((o.i === hover && !down ? 1 : 0) - c.finger) * 0.06;
         }
-        dropBuf.fill(0);
-        c.drops = c.drops.filter((d) => t - d.t0 < 2.6);
-        c.drops.forEach((d, k) => { dropBuf.set([d.x, d.y, t - d.t0, d.a], k * 4); });
-        gl.uniform4fv(u.uDrop, dropBuf);
-        gl.uniform3f(u.uFinger, c.fx, c.fy, c.finger);
-        gl.uniform3f(u.uC, o.x, cy, o.z);
+        gl.uniform3f(u.uC, o.x, o.y, o.z);
         gl.uniform2f(u.uS, cw, ch);
         gl.uniform1f(u.uFocus, c.focus);
         gl.uniform1f(u.uImgA, c.aspect);
         gl.uniform1f(u.uBoxA, cw / ch);
         gl.uniform1f(u.uReady, c.ready);
+        gl.uniform1f(u.uSeam, (1 - o.rise) * 1.6);
+        gl.uniform1f(u.uAlpha, Math.min(1, o.rise * 4));
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, c.tex);
         gl.uniform1i(u.uTex, 0);
@@ -347,23 +355,30 @@
 
     use(FP);
     const f = FP.u;
-    gl.uniform2f(f.uRes, W, H); gl.uniform1f(f.uF, F); gl.uniform1f(f.uYo, yo);
+    camU(f);
     gl.uniform1f(f.uFloor, floorY);
-    gl.uniform1f(f.uNear, -F * 0.62);
+    gl.uniform1f(f.uNear, -F * 0.62 - (1 - rest) * F * 2);
     gl.uniform1f(f.uFar, F * 4.5);
     gl.uniform1f(f.uX, W * 14);
     gl.uniform1f(f.uOff, cur);
     gl.uniform1f(f.uCell, Math.round(ch / 3.5));
     gl.uniform3f(f.uCol, 0.86, 0.13, 0.09);
+    gl.uniform1f(f.uReveal, reveal);
+    gl.uniform1f(f.uRest, rest);
     gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
 
     drawCovers(false);
 
-    canvas.style.cursor = 'none';
+    // the title comes in at the end of the film
+    const tIn = ease(rest);
+    ui.style.opacity = tIn;
+    ui.style.transform = `translateY(${(1 - tIn) * 30}px)`;
+
+    canvas.style.cursor = live() ? 'none' : '';
     if (pill) {
       const label = down && moved > 6 ? 'Drag' : (hover >= 0 ? 'See project' : 'Drag');
       if (pill.textContent !== label) pill.textContent = label;
-      pill.classList.toggle('is-on', mx >= 0);
+      pill.classList.toggle('is-on', mx >= 0 && live());
     }
     setTitle(mid, vel);
   }
