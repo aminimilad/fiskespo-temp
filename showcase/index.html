@@ -18,6 +18,7 @@ html { background: #0b0202; -webkit-text-size-adjust: 100%; }
 body { font-family: HN, Helvetica, Arial, sans-serif; font-weight: 500; color: #f4ece6; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 html.loading body { overflow: hidden; }
+html.loading .mark { visibility: hidden; }
 em { font-family: AD; font-style: italic; font-weight: 400; }
 
 /* moving red field behind everything */
@@ -39,8 +40,29 @@ em { font-family: AD; font-style: italic; font-weight: 400; }
 .mark { position: fixed; z-index: 40; left: 50%; top: calc(var(--vh) * 7 + env(safe-area-inset-top)); width: calc(var(--w) * .36);
   transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; }
 .mark svg { display: block; width: 100%; height: auto; fill: #fff; overflow: visible; }
-.mark .in { opacity: 0; transform: translateY(30%); transition: opacity 1s, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
-.ready .mark .in { opacity: 1; transform: none; }
+.mark .in { transform: translateY(calc(var(--vh) * 43 - 50%)) scale(1.9); transition: transform 1.3s cubic-bezier(.75, 0, .2, 1) 2.15s; }
+.ready .mark .in { transform: none; }
+.mark svg * { transform-box: fill-box; transform-origin: 50% 50%; }
+.mk-d { transform: scaleX(0); fill: #ff4a1c; }
+.mk-s { opacity: 0; transform-origin: 100% 50% !important; transform: translateX(55%) scaleX(.05); }
+.mk-m { opacity: 0; transform-origin: 0 50% !important; transform: translateX(-55%) scaleX(.05); }
+.mk-c { opacity: 0; transform: scale(0) rotate(-200deg); }
+.ready .mk-d { animation: mkd 1.15s cubic-bezier(.75, 0, .2, 1) .25s forwards; }
+.ready .mk-s, .ready .mk-m { animation: mkl 1s cubic-bezier(.16, 1, .3, 1) .95s forwards; }
+.ready .mk-c { animation: mkc .9s cubic-bezier(.34, 1.56, .64, 1) 1.55s forwards; }
+.ready .mark { animation: mkg 2.4s ease-out .2s both; }
+@keyframes mkd { 0% { transform: scaleX(0); fill: #ff4a1c; } 60% { transform: scaleX(1); fill: #ff4a1c; } 100% { transform: scaleX(1); fill: #fff; } }
+@keyframes mkl { to { opacity: 1; transform: none; } }
+@keyframes mkc { to { opacity: 1; transform: none; } }
+@keyframes mkg { 0% { filter: drop-shadow(0 0 0 rgba(255, 70, 28, 0)); } 35% { filter: drop-shadow(0 0 16px rgba(255, 70, 28, .95)); }
+  100% { filter: drop-shadow(0 0 0 rgba(255, 70, 28, 0)); } }
+/* black until the mark is built, then the red blooms up behind it */
+.cover { position: fixed; inset: 0; z-index: 30; background: #000; pointer-events: none; }
+.ready .cover { animation: uncover 1.6s cubic-bezier(.5, 0, .2, 1) 1.75s forwards; }
+@keyframes uncover { 0% { opacity: 1; } 100% { opacity: 0; } }
+.ready .bg { animation: bloom 3.2s cubic-bezier(.2, .7, .2, 1) 1.6s both, drift 16s ease-in-out 4.8s infinite alternate; }
+@keyframes bloom { from { transform: scale(1.5); } to { transform: scale(1); } }
+html.lock body { overflow: hidden; }
 
 /* opening screen (Image 69): scrolls away normally */
 .intro { position: relative; z-index: 3; width: var(--w); margin: 0 auto; height: calc(var(--vh) * 100); }
@@ -52,15 +74,15 @@ em { font-family: AD; font-style: italic; font-weight: 400; }
 .ready .grid img { opacity: 1; transform: none; }
 .kicker { position: absolute; left: 5.3%; right: 5.3%; top: calc(var(--vh) * 26); display: flex; justify-content: space-between;
   font-size: 11px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity 1s .9s; }
-.ready .kicker { opacity: .8; }
+.ready .kicker { opacity: .8; transition-delay: 3.5s; }
 
 /* everything after the opening stays put; the scroll only drives the film */
 .fx { position: fixed; z-index: 5; left: 50%; top: 0; width: var(--w); height: calc(var(--vh) * 100); transform: translateX(-50%); pointer-events: none; }
 .pn { position: absolute; left: 0; right: 0; top: calc(var(--vh) * 18); text-align: center; font-weight: 700; line-height: .9;
   letter-spacing: -.055em; white-space: nowrap; }
-.pn .clip { display: inline-block; clip-path: inset(-0.2em -20vw 0); padding: 0 .04em .08em; }
+.pn .clip { display: inline-block; clip-path: inset(-0.2em -20vw 0); padding: 0 .04em .26em; margin-bottom: -.18em; }
 .ch { display: inline-block; will-change: transform; }
-.pn .ch { transform: translateY(110%); }
+.pn .ch { transform: translateY(140%); }
 .sub { position: absolute; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1; opacity: 0; }
 .meta { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 8.6); display: flex; justify-content: space-between;
   align-items: flex-end; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; opacity: 0; }
@@ -95,14 +117,15 @@ em { font-family: AD; font-style: italic; font-weight: 400; }
 <script>document.documentElement.className = 'loading';</script>
 <div class="bg"></div><div class="bg2"></div><div class="dark"></div>
 <canvas id="gl"></canvas>
+<div class="cover"></div>
 
 <div class="mark"><div class="in">
   <svg viewBox="-17 -760 2147 790" aria-label="S–M">
-    <path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/>
-    <rect x="625" y="-392" width="400" height="80"/>
-    <path transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/>
-    <circle cx="1985" cy="-612" r="118" fill="none" stroke="#fff" stroke-width="26"/>
-    <text x="1985" y="-560" text-anchor="middle" font-family="HN, Helvetica, Arial" font-weight="700" font-size="150">C</text>
+    <path class="mk-s" d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/>
+    <rect class="mk-d" x="625" y="-392" width="400" height="80"/>
+    <g class="mk-m"><path transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></g>
+    <g class="mk-c"><circle cx="1985" cy="-612" r="118" fill="none" stroke="#fff" stroke-width="26"/>
+    <text x="1985" y="-560" text-anchor="middle" font-family="HN, Helvetica, Arial" font-weight="700" font-size="150">C</text></g>
   </svg>
 </div></div>
 
@@ -148,7 +171,7 @@ const split = el => { el.innerHTML = [...el.textContent].map(c => `<span class="
 
 // opening grid
 const grid = $('#grid');
-GRID.forEach((f, i) => { const im = new Image(); im.src = `img/t-${f}.webp`; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im); });
+GRID.forEach((f, i) => { const im = new Image(); im.src = `img/t-${f}.webp`; im.style.transitionDelay = (3.1 + i * 0.05) + 's'; grid.appendChild(im); });
 
 // fixed text layers, one per project
 const layers = $('#layers');
@@ -321,7 +344,7 @@ function frame(now) {
     l.letters.forEach((c, i) => {
       const t = outE(clamp01(rin * 1.5 - 0.25 - i * 0.07));
       const o = clamp01(rout * 1.7 - i * 0.07);
-      c.style.transform = `translateY(${(1 - t) * 110 - outE(o) * 110}%)`;
+      c.style.transform = `translateY(${(1 - t) * 140 - outE(o) * 140}%)`;
     });
     const tx = clamp01(rin * 2 - 0.8) * (1 - clamp01(rout * 2));
     l.sub.style.opacity = tx.toFixed(3); l.meta.style.opacity = tx.toFixed(3);
@@ -333,7 +356,7 @@ function frame(now) {
 }
 
 // tap anywhere: autoplay for a clean screen recording (tap again to stop)
-let auto = null;
+let auto = null, introEnd = Infinity;
 function stops() {
   const S = [{ y: 0, hold: 1700 }];
   P.forEach((_, j) => [IN, IN + STEP, IN + 2 * STEP].forEach((o, i) => S.push({ y: (at(j) + o) * VH, hold: i === 0 ? 1400 : 1250 })));
@@ -343,7 +366,7 @@ function stops() {
 function play() {
   const S = stops();
   let idx = S.findIndex(s => s.y > scrollY + 4); if (idx < 0) return stop();
-  let from = scrollY, t0 = performance.now() + 600, dur = 0, holding = false;
+  let from = scrollY, t0 = Math.max(performance.now() + 600, introEnd + 900), dur = 0, holding = false;
   const go = () => { from = scrollY; dur = Math.max(1300, Math.min(2300, Math.abs(S[idx].y - from) / VH * 1500)); };
   go();
   auto = function step(now) {
@@ -373,9 +396,11 @@ Promise.all([document.fonts.ready, ...all.map(im => im.complete ? 0 : new Promis
   for (const l of L) l.tex = l.imgs.map(texOf);
   fit();
   scrollTo(0, 0);
-  document.documentElement.className = '';
+  document.documentElement.className = 'lock';
+  introEnd = performance.now() + 3600;
   requestAnimationFrame(() => document.documentElement.classList.add('ready'));
-  setTimeout(() => $('#hint').classList.add('gone'), 3500);
+  setTimeout(() => document.documentElement.classList.remove('lock'), 3600);
+  setTimeout(() => $('#hint').classList.add('gone'), 6500);
 });
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 requestAnimationFrame(frame);
