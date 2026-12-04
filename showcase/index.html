@@ -11,30 +11,30 @@
 <style>
 @font-face { font-family: HN; src: url(../assets/fonts/HelveticaNowDisplay-Bold.ttf); font-weight: 700; }
 @font-face { font-family: HN; src: url(../assets/fonts/HelveticaNowDisplay-Medium.ttf); font-weight: 500; }
-@font-face { font-family: AD; src: url(../assets/fonts/ApparelDisplay-Italic.otf); font-style: italic; }
+@font-face { font-family: AD; src: url(../assets/fonts/ApparelDisplay-Italic.otf); font-style: italic; font-weight: 400; }
 :root { --vh: 1vh; --w: min(100vw, 480px); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: #0b0202; -webkit-text-size-adjust: 100%; }
 body { font-family: HN, Helvetica, Arial, sans-serif; font-weight: 500; color: #f4ece6; overflow-x: hidden;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 html.loading body { overflow: hidden; }
+em { font-family: AD; font-style: italic; font-weight: 400; }
 
 /* moving red field behind everything */
 .bg { position: fixed; inset: -18%; z-index: 0; background: #3a0505 url(img/bg.webp) center / cover;
   animation: drift 16s ease-in-out infinite alternate; will-change: transform; }
 .bg2 { position: fixed; inset: -25%; z-index: 0; background: url(img/bg.webp) center / cover; opacity: .55; mix-blend-mode: screen;
-  transform: scale(-1.2, 1.2); animation: drift2 21s ease-in-out infinite alternate; filter: blur(10px) saturate(1.3); }
+  animation: drift2 21s ease-in-out infinite alternate; filter: blur(10px) saturate(1.3); }
 @keyframes drift { from { transform: scale(1) rotate(0) translate(0, 0); } to { transform: scale(1.18) rotate(7deg) translate(4%, -3%); } }
 @keyframes drift2 { from { transform: scale(-1.2, 1.2) rotate(0); } to { transform: scale(-1.35, 1.35) rotate(-12deg) translate(-5%, 4%); } }
-.shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #050000; opacity: 0; }
 .grain { position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain .6s steps(4) infinite; }
 @keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } }
 
-/* S–M© mark, fixed at the top: big on the opening screen, header size after */
+/* S–M© mark, fixed at the top: opening size, then header size */
 .mark { position: fixed; z-index: 40; left: 50%; top: calc(var(--vh) * 7 + env(safe-area-inset-top)); width: calc(var(--w) * .36);
-  transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; }
+  transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 2px 14px rgba(0, 0, 0, .35)); }
 .mark svg { display: block; width: 100%; height: auto; fill: #fff; overflow: visible; }
 .mark .in { opacity: 0; transform: translateY(30%); transition: opacity 1s, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
 .ready .mark .in { opacity: 1; transform: none; }
@@ -42,7 +42,7 @@ html.loading body { overflow: hidden; }
 main { position: relative; z-index: 2; }
 .col { width: var(--w); margin: 0 auto; position: relative; }
 
-/* opening screen: the mark up top, the whole body of work in a grid below (Image 69) */
+/* opening screen (Image 69) */
 .intro { height: calc(var(--vh) * 100); position: relative; }
 .grid { position: absolute; left: 0; right: 0; bottom: calc(var(--vh) * 7); padding: 0 5.3%; display: grid;
   grid-template-columns: repeat(4, 1fr); gap: 3.4vw 3.3%; }
@@ -50,52 +50,61 @@ main { position: relative; z-index: 2; }
 .grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; opacity: 0; transform: translateY(40px) scale(.9);
   transition: opacity .8s, transform 1.2s cubic-bezier(.16, 1, .3, 1); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .7); }
 .ready .grid img { opacity: 1; transform: none; }
-.intro .kicker { position: absolute; left: 5.3%; right: 5.3%; top: calc(var(--vh) * 26); display: flex; justify-content: space-between;
+.kicker { position: absolute; left: 5.3%; right: 5.3%; top: calc(var(--vh) * 26); display: flex; justify-content: space-between;
   font-size: 11px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity 1s .9s; }
-.ready .intro .kicker { opacity: .8; }
+.ready .kicker { opacity: .8; }
 
-/* one sticky stage per project: its screens deal in on top of each other */
+/* a project: full-bleed opener that shrinks into a card, two more swipe in */
 .proj { position: relative; }
 .stage { position: sticky; top: 0; height: calc(var(--vh) * 100); overflow: hidden; }
-.deck { position: absolute; left: 6%; right: 6%; top: 50%; aspect-ratio: 16 / 10; transform: translateY(-38%); perspective: 1400px; }
-.card { position: absolute; inset: 0; border-radius: 5px; overflow: hidden; background: #1a0606; will-change: transform;
-  box-shadow: 0 30px 50px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .35); transform-origin: 50% 100%; }
-.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.blur { position: absolute; inset: -6%; background-size: cover; background-position: center; opacity: 0; }
+.blur::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 0, 0, .5), rgba(8, 0, 0, .1) 45%, rgba(8, 0, 0, .65)); }
+.cards { position: absolute; inset: 0; perspective: 1100px; }
+.card { position: absolute; overflow: hidden; background: #160404; will-change: transform;
+  box-shadow: 0 34px 50px -20px rgba(0, 0, 0, .75), 0 2px 8px rgba(0, 0, 0, .3); }
+.card img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .card i { position: absolute; inset: 0; background: #000; opacity: 0; }
 
-.name { position: absolute; left: 5%; right: 5%; top: calc(var(--vh) * 22); font-weight: 700; line-height: .82;
-  letter-spacing: -.055em; font-size: calc(var(--w) * .205); white-space: nowrap; }
-.name span { display: inline-block; transform: translateY(105%); }
-.name .clip { display: block; overflow: hidden; padding-bottom: .06em; }
-.meta { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 9); display: flex; justify-content: space-between;
+.name { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--vh) * 17); text-align: center; font-weight: 700;
+  line-height: .9; letter-spacing: -.055em; white-space: nowrap; text-shadow: 0 4px 30px rgba(0, 0, 0, .25); }
+.name .clip { display: inline-block; clip-path: inset(-0.2em -20vw 0); padding: 0 .04em .08em; }
+.ch { display: inline-block; will-change: transform; }
+.sub { position: absolute; z-index: 5; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1; opacity: 0; }
+.meta { position: absolute; z-index: 5; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 8.6); display: flex; justify-content: space-between;
   align-items: flex-end; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
 .meta b { font-weight: 500; opacity: .6; }
-.meta em { font-family: AD; text-transform: none; font-size: 26px; letter-spacing: -.01em; line-height: .8; }
-.bar { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 6.6); height: 1px; background: rgba(255, 255, 255, .22); }
-.bar u { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #fff; transform-origin: 0 0; transform: scaleX(0); }
+.dots { display: flex; gap: 6px; padding-bottom: 2px; }
+.dots u { display: block; width: 18px; height: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; position: relative; }
+.dots u::after { content: ''; position: absolute; inset: 0; background: #fff; transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
 
-/* closing screen */
-.outro { height: calc(var(--vh) * 130); position: relative; }
-.outro .stage { display: flex; flex-direction: column; justify-content: flex-end; }
-.end { padding: 0 5.3% calc(var(--vh) * 9); }
-.end h2 { font-weight: 700; letter-spacing: -.055em; line-height: .84; font-size: calc(var(--w) * .16); }
-.end h2 em { font-family: AD; font-weight: 400; letter-spacing: -.02em; }
-.end p { margin-top: 22px; display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; opacity: .8; }
-.end .o { opacity: 0; transform: translateY(30px); transition: opacity .9s, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
-.end.on .o { opacity: 1; transform: none; }
-.end.on .o:nth-child(2) { transition-delay: .15s; }
+/* closing: the hero wordmark, phone version (two centred lines) */
+.outro { height: calc(var(--vh) * 140); position: relative; }
+.outro .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.wm { text-align: center; font-weight: 500; line-height: .84; letter-spacing: -.055em; white-space: nowrap; margin-top: calc(var(--vh) * 4); }
+.wm .ln { display: block; clip-path: inset(-0.1em -50vw 0); padding: .04em .02em .1em; }
+.wm em { font-size: 1.06em; letter-spacing: -.025em; }
+.wm .ch { transform: translateY(110%); transition: transform 1.3s cubic-bezier(.16, 1, .3, 1); }
+.on .wm .ch { transform: none; }
+.svc { margin-top: calc(var(--vh) * 5); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; text-align: center;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+.svc span, .foot span { opacity: 0; transform: translateY(14px); transition: opacity .8s, transform 1s cubic-bezier(.16, 1, .3, 1); }
+.on .svc span { opacity: 1; transform: none; }
+.on .svc span:nth-child(1) { transition-delay: .5s; } .on .svc span:nth-child(2) { transition-delay: .6s; }
+.on .svc span:nth-child(3) { transition-delay: .7s; } .on .svc span:nth-child(4) { transition-delay: .8s; }
+.foot { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 6); display: flex; justify-content: space-between;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+.on .foot span { opacity: .6; transform: none; transition-delay: 1s; }
 
 .hint { position: fixed; z-index: 60; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 10px; opacity: .45;
   text-transform: uppercase; letter-spacing: .08em; transition: opacity .4s; }
-.auto .hint, .hint.gone { opacity: 0; }
+.hint.gone { opacity: 0; }
 </style>
 </head>
 <body>
 <script>document.documentElement.className = 'loading';</script>
-<div class="bg"></div><div class="bg2"></div><div class="shade"></div>
+<div class="bg"></div><div class="bg2"></div>
 
 <div class="mark"><div class="in">
-  <!-- mirrored S, a rule, M and © (Image 69) -->
   <svg viewBox="-17 -760 2147 790" aria-label="S–M">
     <path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/>
     <rect x="625" y="-392" width="400" height="80"/>
@@ -111,12 +120,11 @@ main { position: relative; z-index: 2; }
     <div class="grid" id="grid"></div>
   </section>
   <div id="projects"></div>
-  <section class="outro col">
+  <section class="outro col" id="outro">
     <div class="stage">
-      <div class="end" id="end">
-        <h2 class="o">Studio<br>Milad<em>.</em></h2>
-        <p class="o"><span>Art direction, UX &amp; iOS</span><span>Malmö</span></p>
-      </div>
+      <h2 class="wm" id="wm"><span class="ln"><span class="t">Studio</span></span><span class="ln"><em class="t">Milad</em></span></h2>
+      <div class="svc"><span>Art direction</span><span>Web development</span><span>UI &amp; UX</span><span>iOS</span></div>
+      <div class="foot"><span>Malmö</span><span>2026</span></div>
     </div>
   </section>
 </main>
@@ -125,117 +133,147 @@ main { position: relative; z-index: 2; }
 
 <script>
 const P = [
-  { n: 'Argent', t: 'Gallery', y: 'Concept', k: 'argent', i: ['01-home', '02-works', '04-posters', '03-band', '05-mobile'] },
-  { n: 'Vespers', t: 'Perfume', y: 'Concept', k: 'vespers', i: ['06-lookbook', '01-collection', '02-product', '03-poster', '04-mobile'] },
-  { n: 'Marlow', t: 'Interiors', y: 'Concept', k: 'marlow', i: ['01-home', '03-rooms', '04-project', '02-room', '06-mobile'] },
-  { n: 'Stepwell', t: 'Architecture', y: 'Concept', k: 'stepwell', i: ['01-home', '03-projects', '02-identity', '04-project', '06-phones'] },
-  { n: 'Lull', t: 'Lighting', y: 'Concept', k: 'lull', i: ['01-home', '02-front', '03-lamps', '04-dome', '05-mobile'] },
-  { n: 'Foliera', t: 'Kitchens', y: 'Client', k: 'folierakoket', i: ['01-hero', '02-bygg-ditt-kok', '03-om-oss', '04-mobil'] },
+  { n: 'Argent', s: 'a gallery', t: 'Gallery, concept', k: 'argent', i: ['01-home', '04-posters', '05-mobile'] },
+  { n: 'Vespers', s: 'a perfume house', t: 'Perfume, concept', k: 'vespers', i: ['06-lookbook', '02-product', '04-mobile'] },
+  { n: 'Marlow', s: 'an interior studio', t: 'Interiors, concept', k: 'marlow', i: ['01-home', '03-rooms', '06-mobile'] },
+  { n: 'Stepwell', s: 'architects', t: 'Architecture, concept', k: 'stepwell', i: ['01-home', '03-projects', '06-phones'] },
+  { n: 'Lull', s: 'a lighting brand', t: 'Lighting, concept', k: 'lull', i: ['01-home', '03-lamps', '05-mobile'] },
+  { n: 'Foliera', s: 'a kitchen maker', t: 'Kitchens, client', k: 'folierakoket', i: ['01-hero', '02-bygg-ditt-kok', '04-mobil'] },
 ];
-const STEP = 0.75;   // screens of scrolling per card dealt
-const HOLD = 0.7;    // screens of rest once the last card is down
+const OPEN = 0.9;    // screens of scroll for the full-bleed opener to become a card
+const STEP = 0.8;    // screens of scroll per extra image
+const HOLD = 0.55;   // rest on the last image
 const $ = (s, el = document) => el.querySelector(s);
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const outE = t => 1 - Math.pow(1 - t, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const split = el => { el.innerHTML = [...el.textContent].map(c => `<span class="ch">${c}</span>`).join(''); return [...el.children]; };
 
-// one height for the whole session, so Safari's toolbar coming and going doesn't jolt the layout
-let VH = innerHeight;
-const setVH = () => { VH = innerHeight; document.documentElement.style.setProperty('--vh', VH / 100 + 'px'); };
-setVH();
-let lastW = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; setVH(); } });
-
-// opening grid: four from every project, Image 69 style
+// opening grid: the first three screens of every project, interleaved
 const grid = $('#grid');
 const thumbs = [];
-for (let r = 0; r < 4; r++) for (const p of P) thumbs.push(`img/t-${p.k}-${p.i[(r + P.indexOf(p)) % p.i.length]}.webp`);
-thumbs.slice(0, 16).forEach((src, i) => {
-  const im = new Image(); im.src = src; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im);
-});
+for (let r = 0; r < 3; r++) for (const p of P) thumbs.push(`img/t-${p.k}-${p.i[r]}.webp`);
+thumbs.splice(16);
+thumbs.forEach((src, i) => { const im = new Image(); im.src = src; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im); });
 
 // project stages
 const box = $('#projects');
 const S = P.map((p, pi) => {
   const sec = document.createElement('section');
   sec.className = 'proj col';
-  sec.style.height = `calc(var(--vh) * ${100 + (p.i.length - 1) * STEP * 100 + HOLD * 100})`;
+  sec.style.height = `calc(var(--vh) * ${100 * (1 + OPEN + (p.i.length - 1) * STEP + HOLD)})`;
   sec.innerHTML = `<div class="stage">
-      <div class="name"><span class="clip">${[...p.n].map(c => `<span>${c}</span>`).join('')}</span></div>
-      <div class="deck">${p.i.map(f => `<div class="card"><img src="img/${p.k}-${f}.webp" alt=""><i></i></div>`).join('')}</div>
-      <div class="meta"><span><b>${String(pi + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</b><br>${p.t}, ${p.y.toLowerCase()}</span><em>${p.y === 'Client' ? 'for Foliera Köket' : 'Studio Milad'}</em></div>
-      <div class="bar"><u></u></div>
+      <div class="blur" style="background-image:url(img/b-${p.k}.webp)"></div>
+      <div class="cards">${p.i.map(f => `<div class="card"><img src="img/${p.k}-${f}.webp" alt=""><i></i></div>`).join('')}</div>
+      <div class="name"><span class="clip">${p.n}</span></div>
+      <div class="sub"><em>for ${p.s}</em></div>
+      <div class="meta"><span><b>${String(pi + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</b><br>${p.t}</span>
+        <span class="dots">${p.i.map(() => '<u></u>').join('')}</span></div>
     </div>`;
   box.appendChild(sec);
-  return { sec, p, cards: [...sec.querySelectorAll('.card')], dims: [...sec.querySelectorAll('.card i')],
-    letters: [...sec.querySelectorAll('.name span span')], bar: $('.bar u', sec) };
+  const nm = $('.name', sec);
+  return { sec, p, nm, meta: $('.meta', sec), sub: $('.sub', sec), blur: $('.blur', sec), cards: [...sec.querySelectorAll('.card')],
+    imgs: [...sec.querySelectorAll('.card img')], dims: [...sec.querySelectorAll('.card i')],
+    letters: split($('.clip', nm)), dots: [...sec.querySelectorAll('.dots u')] };
 });
+const wmLetters = [...document.querySelectorAll('#wm .t')].flatMap(split);
+wmLetters.forEach((c, i) => c.style.transitionDelay = (i * 0.045) + 's');
 
-const mark = $('.mark'), shade = $('.shade'), end = $('#end');
+// one height for the whole session, so Safari's toolbar coming and going doesn't jolt the layout
+let VH = innerHeight, W = 0, CARD = {};
+function measure() {
+  VH = innerHeight;
+  document.documentElement.style.setProperty('--vh', VH / 100 + 'px');
+  W = Math.min(innerWidth, 480);
+  const cw = W * 0.88, ch = cw * 0.625;
+  CARD = { x: W * 0.06, y: VH * 0.53 - ch / 2, w: cw, h: ch };
+  for (const s of S) {
+    for (const c of s.cards) Object.assign(c.style, { left: CARD.x + 'px', top: CARD.y + 'px', width: CARD.w + 'px', height: CARD.h + 'px' });
+    s.sub.style.top = (CARD.y + CARD.h + VH * 0.05) + 'px';
+  }
+}
+// type sizes: names as big as they can be without crowding, the wordmark edge to edge like the hero
+function fit() {
+  for (const s of S) {
+    s.nm.style.fontSize = '100px';
+    const w = s.nm.querySelector('.clip').scrollWidth;
+    s.nm.style.fontSize = Math.min(100 * W * 0.86 / w, W * 0.25, VH * 0.11) + 'px';
+  }
+  const wm = $('#wm'); wm.style.fontSize = '100px';
+  const ww = Math.max(...[...wm.querySelectorAll('.t')].map(l => l.getBoundingClientRect().width));
+  wm.style.fontSize = (100 * W * 0.9 / ww) + 'px';
+}
+measure();
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; measure(); fit(); } });
 
+const mark = $('.mark'), outro = $('#outro');
 function frame() {
-  const y = scrollY;
-  // the mark shrinks into a header over the first screen
-  const m = ease(clamp01(y / (VH * 0.7)));
+  const m = ease(clamp01(scrollY / (VH * 0.7)));
   mark.style.transform = `translateX(-50%) translateY(${-m * VH * 0.035}px) scale(${1 - m * 0.3})`;
-  shade.style.opacity = (m * 0.28).toFixed(3);
 
   for (const s of S) {
     const r = s.sec.getBoundingClientRect();
     if (r.bottom < -VH * 0.2 || r.top > VH * 1.2) continue;
+    const u = -r.top / VH;                       // screens scrolled since the stage locked
+    // 1. the opener: full screen, rides in with the stage, then shrinks into its card over a blur of itself
+    const o = ease(clamp01(u / OPEN));
+    const c0 = s.cards[0];
+    c0.style.left = lerp(0, CARD.x, o) + 'px'; c0.style.top = lerp(0, CARD.y, o) + 'px';
+    c0.style.width = lerp(W, CARD.w, o) + 'px'; c0.style.height = lerp(VH, CARD.h, o) + 'px';
+    c0.style.borderRadius = (o * 4) + 'px';
+    s.imgs[0].style.transform = `scale(${lerp(1.2, 1, o)})`;
+    s.blur.style.opacity = o.toFixed(3);
+    s.blur.style.transform = `scale(${1 + (1 - o) * 0.2})`;
+    // 2. the rest swipe in from the right, cover-flow, pushing the earlier ones back
     const n = s.cards.length;
-    const u = -r.top / (VH * STEP);            // cards dealt so far (fractional)
-    const enter = clamp01(1 - r.top / VH);     // the stage sliding up into view
-    // dealt amount for every card; the first one rides in with the stage
-    const a = s.cards.map((_, i) => i === 0 ? outE(enter) : ease(clamp01(u - (i - 1))));
+    const a = s.cards.map((_, i) => i === 0 ? 1 : ease(clamp01((u - OPEN - (i - 1) * STEP) / STEP)));
     let above = 0;
     for (let i = n - 1; i >= 0; i--) {
-      const ai = a[i], d = above;               // d: how many cards now sit on top of this one
-      let tf;
-      if (i === 0) {
-        tf = `translateY(${(1 - ai) * 70}%) rotateX(${(1 - ai) * 38}deg) scale(${0.82 + ai * 0.18})`;
-      } else {
-        const side = i % 2 ? 1 : -1;
-        tf = `translateY(${(1 - ai) * (VH * 0.95)}px) rotate(${(1 - ai) * 9 * side}deg) rotateX(${(1 - ai) * 24}deg)`;
-      }
-      const k = Math.min(d, 4);
-      tf += ` translateY(${-k * 9}%) scale(${1 - k * 0.075})`;
+      const ai = a[i], k = Math.min(above, 3);
+      let tf = '';
+      if (i > 0) tf += `translateX(${(1 - ai) * 118}%) rotateY(${-(1 - ai) * 50}deg) rotateZ(${(1 - ai) * 6}deg) `;
+      tf += `translateX(${-k * 14}%) translateY(${-k * 4}%) rotateY(${k * 22}deg) scale(${1 - k * 0.14})`;
       s.cards[i].style.transform = tf;
       s.cards[i].style.zIndex = i;
-      s.dims[i].style.opacity = Math.min(0.7, k * 0.24).toFixed(3);
       s.cards[i].style.visibility = (i > 0 && ai <= 0) ? 'hidden' : 'visible';
+      s.dims[i].style.opacity = Math.min(0.75, k * 0.45).toFixed(3);
       above += ai;
     }
-    // the name rises letter by letter as the stage arrives, leaves as it goes
+    // 3. the name rises letter by letter as the opener settles, and lifts away as the stage scrolls on
+    const leave = clamp01((VH - r.bottom) / (VH * 0.5));
     s.letters.forEach((l, i) => {
-      const t = outE(clamp01(enter * 1.6 - 0.35 - i * 0.07));
-      l.style.transform = `translateY(${(1 - t) * 105}%)`;
+      const t = outE(clamp01(o * 1.7 - 0.45 - i * 0.07));
+      const out = clamp01(leave * 1.6 - i * 0.06);
+      l.style.transform = `translateY(${(1 - t) * 110 - out * 110}%)`;
     });
-    const total = (n - 1) * STEP * VH;
-    s.bar.style.transform = `scaleX(${clamp01(-r.top / Math.max(1, total))})`;
+    s.sub.style.opacity = (clamp01(o * 2.5 - 1.4) * (1 - leave)).toFixed(3);
+    s.meta.style.opacity = clamp01(o * 2 - 0.6).toFixed(3);
+    s.dots.forEach((d, i) => d.style.setProperty('--p', i === 0 ? o : a[i]));
   }
-  const er = end.getBoundingClientRect();
-  end.classList.toggle('on', er.top < VH * 0.95);
+  outro.classList.toggle('on', outro.getBoundingClientRect().top < VH * 0.6);
   requestAnimationFrame(frame);
 }
 
 // tap anywhere: autoplay for a clean screen recording (tap again to stop)
 let auto = null;
 function stops() {
-  const list = [0];
+  const L = [{ y: 0, hold: 1700 }];
   for (const s of S) {
     const top = s.sec.offsetTop;
-    for (let i = 0; i < s.cards.length; i++) list.push({ y: top + i * STEP * VH, hold: i === 0 ? 1500 : 1150 });
+    L.push({ y: top, hold: 450 });
+    L.push({ y: top + OPEN * VH, hold: 1300 });
+    for (let i = 1; i < s.cards.length; i++) L.push({ y: top + (OPEN + i * STEP) * VH, hold: 1150 });
   }
-  list.push({ y: document.documentElement.scrollHeight - VH, hold: 99999 });
-  return list.map(v => typeof v === 'number' ? { y: v, hold: 1600 } : v);
+  L.push({ y: outro.offsetTop + outro.offsetHeight - VH, hold: 1e9 });
+  return L;
 }
 function play() {
-  document.documentElement.classList.add('auto');
   const L = stops();
   let idx = L.findIndex(s => s.y > scrollY + 4); if (idx < 0) return stop();
-  let from = scrollY, t0 = performance.now() + 700, dur = 0, holding = false;
-  const go = () => { from = scrollY; dur = Math.max(1100, Math.min(1700, Math.abs(L[idx].y - from) / VH * 1500)); };
+  let from = scrollY, t0 = performance.now() + 600, dur = 0, holding = false;
+  const go = () => { from = scrollY; dur = Math.max(1000, Math.min(1800, Math.abs(L[idx].y - from) / VH * 1400)); };
   go();
   auto = function step(now) {
     if (!auto) return;
@@ -251,12 +289,13 @@ function play() {
   };
   requestAnimationFrame(auto);
 }
-function stop() { auto = null; document.documentElement.classList.remove('auto'); }
+function stop() { auto = null; }
 addEventListener('click', () => { $('#hint').classList.add('gone'); auto ? stop() : play(); });
 
-// wait for every image so nothing pops in on camera
+// wait for every image and font so nothing pops in on camera
 const all = [...document.images];
-Promise.all(all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
+Promise.all([document.fonts.ready, ...all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))]).then(() => {
+  fit();
   scrollTo(0, 0);
   document.documentElement.className = '';
   requestAnimationFrame(() => document.documentElement.classList.add('ready'));
