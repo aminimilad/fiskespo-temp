@@ -27,23 +27,23 @@ em { font-family: AD; font-style: italic; font-weight: 400; }
   animation: drift2 21s ease-in-out infinite alternate; filter: blur(10px) saturate(1.3); }
 @keyframes drift { from { transform: scale(1) rotate(0) translate(0, 0); } to { transform: scale(1.18) rotate(7deg) translate(4%, -3%); } }
 @keyframes drift2 { from { transform: scale(-1.2, 1.2) rotate(0); } to { transform: scale(-1.35, 1.35) rotate(-12deg) translate(-5%, 4%); } }
+.dark { position: fixed; inset: 0; z-index: 1; background: #070000; opacity: 0; pointer-events: none; }
 .grain { position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain .6s steps(4) infinite; }
 @keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } }
 
+#gl { position: fixed; left: 0; top: 0; width: 100vw; height: calc(var(--vh) * 100); z-index: 2; pointer-events: none; }
+
 /* S–M© mark, fixed at the top: opening size, then header size */
 .mark { position: fixed; z-index: 40; left: 50%; top: calc(var(--vh) * 7 + env(safe-area-inset-top)); width: calc(var(--w) * .36);
-  transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 2px 14px rgba(0, 0, 0, .35)); }
+  transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; }
 .mark svg { display: block; width: 100%; height: auto; fill: #fff; overflow: visible; }
 .mark .in { opacity: 0; transform: translateY(30%); transition: opacity 1s, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
 .ready .mark .in { opacity: 1; transform: none; }
 
-main { position: relative; z-index: 2; }
-.col { width: var(--w); margin: 0 auto; position: relative; }
-
-/* opening screen (Image 69) */
-.intro { height: calc(var(--vh) * 100); position: relative; }
+/* opening screen (Image 69): scrolls away normally */
+.intro { position: relative; z-index: 3; width: var(--w); margin: 0 auto; height: calc(var(--vh) * 100); }
 .grid { position: absolute; left: 0; right: 0; bottom: calc(var(--vh) * 7); padding: 0 5.3%; display: grid;
   grid-template-columns: repeat(4, 1fr); gap: 3.4vw 3.3%; }
 @media (min-width: 480px) { .grid { gap: 16px 3.3%; } }
@@ -54,32 +54,23 @@ main { position: relative; z-index: 2; }
   font-size: 11px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity 1s .9s; }
 .ready .kicker { opacity: .8; }
 
-/* a project: full-bleed opener that shrinks into a card, two more swipe in */
-.proj { position: relative; }
-.stage { position: sticky; top: 0; height: calc(var(--vh) * 100); overflow: hidden; }
-.blur { position: absolute; inset: -6%; background-size: cover; background-position: center; opacity: 0; }
-.blur::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 0, 0, .5), rgba(8, 0, 0, .1) 45%, rgba(8, 0, 0, .65)); }
-.cards { position: absolute; inset: 0; perspective: 1100px; }
-.card { position: absolute; overflow: hidden; background: #160404; will-change: transform;
-  box-shadow: 0 34px 50px -20px rgba(0, 0, 0, .75), 0 2px 8px rgba(0, 0, 0, .3); }
-.card img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.card i { position: absolute; inset: 0; background: #000; opacity: 0; }
-
-.name { position: absolute; z-index: 5; left: 0; right: 0; top: calc(var(--vh) * 17); text-align: center; font-weight: 700;
-  line-height: .9; letter-spacing: -.055em; white-space: nowrap; text-shadow: 0 4px 30px rgba(0, 0, 0, .25); }
-.name .clip { display: inline-block; clip-path: inset(-0.2em -20vw 0); padding: 0 .04em .08em; }
+/* everything after the opening stays put; the scroll only drives the film */
+.fx { position: fixed; z-index: 5; left: 50%; top: 0; width: var(--w); height: calc(var(--vh) * 100); transform: translateX(-50%); pointer-events: none; }
+.pn { position: absolute; left: 0; right: 0; top: calc(var(--vh) * 18); text-align: center; font-weight: 700; line-height: .9;
+  letter-spacing: -.055em; white-space: nowrap; }
+.pn .clip { display: inline-block; clip-path: inset(-0.2em -20vw 0); padding: 0 .04em .08em; }
 .ch { display: inline-block; will-change: transform; }
-.sub { position: absolute; z-index: 5; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1; opacity: 0; }
-.meta { position: absolute; z-index: 5; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 8.6); display: flex; justify-content: space-between;
-  align-items: flex-end; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+.pn .ch { transform: translateY(110%); }
+.sub { position: absolute; left: 0; right: 0; text-align: center; font-size: 24px; line-height: 1; opacity: 0; }
+.meta { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 8.6); display: flex; justify-content: space-between;
+  align-items: flex-end; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; opacity: 0; }
 .meta b { font-weight: 500; opacity: .6; }
 .dots { display: flex; gap: 6px; padding-bottom: 2px; }
 .dots u { display: block; width: 18px; height: 2px; background: rgba(255, 255, 255, .25); overflow: hidden; position: relative; }
 .dots u::after { content: ''; position: absolute; inset: 0; background: #fff; transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
 
 /* closing: the hero wordmark, phone version (two centred lines) */
-.outro { height: calc(var(--vh) * 140); position: relative; }
-.outro .stage { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.outro { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .wm { text-align: center; font-weight: 500; line-height: .84; letter-spacing: -.055em; white-space: nowrap; margin-top: calc(var(--vh) * 4); }
 .wm .ln { display: block; clip-path: inset(-0.1em -50vw 0); padding: .04em .02em .1em; }
 .wm em { font-size: 1.06em; letter-spacing: -.025em; }
@@ -102,7 +93,8 @@ main { position: relative; z-index: 2; }
 </head>
 <body>
 <script>document.documentElement.className = 'loading';</script>
-<div class="bg"></div><div class="bg2"></div>
+<div class="bg"></div><div class="bg2"></div><div class="dark"></div>
+<canvas id="gl"></canvas>
 
 <div class="mark"><div class="in">
   <svg viewBox="-17 -760 2147 790" aria-label="S–M">
@@ -114,20 +106,17 @@ main { position: relative; z-index: 2; }
   </svg>
 </div></div>
 
-<main>
-  <section class="intro col">
-    <div class="kicker"><span>Selected work</span><span>2026</span></div>
-    <div class="grid" id="grid"></div>
-  </section>
-  <div id="projects"></div>
-  <section class="outro col" id="outro">
-    <div class="stage">
-      <h2 class="wm" id="wm"><span class="ln"><span class="t">Studio</span></span><span class="ln"><em class="t">Milad</em></span></h2>
-      <div class="svc"><span>Art direction</span><span>Web development</span><span>UI &amp; UX</span><span>iOS</span></div>
-      <div class="foot"><span>Malmö</span><span>2026</span></div>
-    </div>
-  </section>
-</main>
+<section class="intro">
+  <div class="kicker"><span>Selected work</span><span>2026</span></div>
+  <div class="grid" id="grid"></div>
+</section>
+<div id="spacer"></div>
+<div id="layers"></div>
+<div class="fx outro" id="outro">
+  <h2 class="wm" id="wm"><span class="ln"><span class="t">Studio</span></span><span class="ln"><em class="t">Milad</em></span></h2>
+  <div class="svc"><span>Art direction</span><span>Web development</span><span>UI &amp; UX</span><span>iOS</span></div>
+  <div class="foot"><span>Malmö</span><span>2026</span></div>
+</div>
 <div class="hint" id="hint">Tap to play</div>
 <div class="grain"></div>
 
@@ -137,152 +126,234 @@ const P = [
   { n: 'Vespers', s: 'a perfume house', t: 'Perfume, concept', k: 'vespers', i: ['06-lookbook', '02-product', '04-mobile'] },
   { n: 'Marlow', s: 'an interior studio', t: 'Interiors, concept', k: 'marlow', i: ['01-home', '03-rooms', '06-mobile'] },
   { n: 'Stepwell', s: 'architects', t: 'Architecture, concept', k: 'stepwell', i: ['01-home', '03-projects', '06-phones'] },
-  { n: 'Lull', s: 'a lighting brand', t: 'Lighting, concept', k: 'lull', i: ['01-home', '03-lamps', '05-mobile'] },
-  { n: 'Foliera', s: 'a kitchen maker', t: 'Kitchens, client', k: 'folierakoket', i: ['01-hero', '02-bygg-ditt-kok', '04-mobil'] },
 ];
-const OPEN = 0.9;    // screens of scroll for the full-bleed opener to become a card
-const STEP = 0.8;    // screens of scroll per extra image
-const HOLD = 0.55;   // rest on the last image
+const GRID = ['argent-01-home', 'vespers-06-lookbook', 'marlow-01-home', 'stepwell-01-home',
+  'vespers-02-product', 'argent-04-posters', 'stepwell-03-projects', 'marlow-03-rooms',
+  'marlow-04-project', 'stepwell-02-identity', 'argent-02-works', 'vespers-03-poster',
+  'stepwell-06-phones', 'marlow-06-mobile', 'vespers-04-mobile', 'argent-05-mobile'];
+
+// the film, in screens of scroll
+const START = 0.7;                 // first project starts while the grid is leaving
+const IN = 0.9, STEP = 0.95, HOLD = 0.45, OUT = 0.7;
+const LEN = IN + 2 * STEP + HOLD + OUT, GAP = LEN - 0.3;
+const at = j => START + j * GAP;
+const END = at(P.length - 1) + LEN;     // the outro starts here
+const TOTAL = END + 1.4;
+
 const $ = (s, el = document) => el.querySelector(s);
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const outE = t => 1 - Math.pow(1 - t, 3);
-const lerp = (a, b, t) => a + (b - a) * t;
 const split = el => { el.innerHTML = [...el.textContent].map(c => `<span class="ch">${c}</span>`).join(''); return [...el.children]; };
 
-// opening grid: the first three screens of every project, interleaved
+// opening grid
 const grid = $('#grid');
-const thumbs = [];
-for (let r = 0; r < 3; r++) for (const p of P) thumbs.push(`img/t-${p.k}-${p.i[r]}.webp`);
-thumbs.splice(16);
-thumbs.forEach((src, i) => { const im = new Image(); im.src = src; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im); });
+GRID.forEach((f, i) => { const im = new Image(); im.src = `img/t-${f}.webp`; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im); });
 
-// project stages
-const box = $('#projects');
-const S = P.map((p, pi) => {
-  const sec = document.createElement('section');
-  sec.className = 'proj col';
-  sec.style.height = `calc(var(--vh) * ${100 * (1 + OPEN + (p.i.length - 1) * STEP + HOLD)})`;
-  sec.innerHTML = `<div class="stage">
-      <div class="blur" style="background-image:url(img/b-${p.k}.webp)"></div>
-      <div class="cards">${p.i.map(f => `<div class="card"><img src="img/${p.k}-${f}.webp" alt=""><i></i></div>`).join('')}</div>
-      <div class="name"><span class="clip">${p.n}</span></div>
-      <div class="sub"><em>for ${p.s}</em></div>
-      <div class="meta"><span><b>${String(pi + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</b><br>${p.t}</span>
-        <span class="dots">${p.i.map(() => '<u></u>').join('')}</span></div>
-    </div>`;
-  box.appendChild(sec);
-  const nm = $('.name', sec);
-  return { sec, p, nm, meta: $('.meta', sec), sub: $('.sub', sec), blur: $('.blur', sec), cards: [...sec.querySelectorAll('.card')],
-    imgs: [...sec.querySelectorAll('.card img')], dims: [...sec.querySelectorAll('.card i')],
-    letters: split($('.clip', nm)), dots: [...sec.querySelectorAll('.dots u')] };
+// fixed text layers, one per project
+const layers = $('#layers');
+const L = P.map((p, pi) => {
+  const el = document.createElement('div');
+  el.className = 'fx';
+  el.innerHTML = `<div class="pn"><span class="clip">${p.n}</span></div>
+    <div class="sub"><em>for ${p.s}</em></div>
+    <div class="meta"><span><b>${String(pi + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</b><br>${p.t}</span>
+      <span class="dots">${p.i.map(() => '<u></u>').join('')}</span></div>`;
+  layers.appendChild(el);
+  return { el, nm: $('.pn', el), sub: $('.sub', el), meta: $('.meta', el), letters: split($('.clip', el)), dots: [...el.querySelectorAll('.dots u')],
+    imgs: p.i.map(f => { const im = new Image(); im.src = `img/${p.k}-${f}.webp`; return im; }), tex: [] };
 });
+const outro = $('#outro');
 const wmLetters = [...document.querySelectorAll('#wm .t')].flatMap(split);
 wmLetters.forEach((c, i) => c.style.transitionDelay = (i * 0.045) + 's');
 
-// one height for the whole session, so Safari's toolbar coming and going doesn't jolt the layout
-let VH = innerHeight, W = 0, CARD = {};
+// sizes: one height for the session, so Safari's toolbar doesn't jolt anything
+let VH = innerHeight, VW = innerWidth, W = 0, CARD = {};
 function measure() {
-  VH = innerHeight;
+  VH = innerHeight; VW = innerWidth;
   document.documentElement.style.setProperty('--vh', VH / 100 + 'px');
-  W = Math.min(innerWidth, 480);
+  W = Math.min(VW, 480);
   const cw = W * 0.88, ch = cw * 0.625;
-  CARD = { x: W * 0.06, y: VH * 0.53 - ch / 2, w: cw, h: ch };
-  for (const s of S) {
-    for (const c of s.cards) Object.assign(c.style, { left: CARD.x + 'px', top: CARD.y + 'px', width: CARD.w + 'px', height: CARD.h + 'px' });
-    s.sub.style.top = (CARD.y + CARD.h + VH * 0.05) + 'px';
-  }
+  CARD = { x: (VW - cw) / 2, y: VH * 0.5 - ch / 2, w: cw, h: ch };
+  for (const l of L) l.sub.style.top = (CARD.y + CARD.h * 1.5 + 14) + 'px';
+  $('#spacer').style.height = (TOTAL - 1) * VH + 'px';
+  resizeGL();
 }
-// type sizes: names as big as they can be without crowding, the wordmark edge to edge like the hero
 function fit() {
-  for (const s of S) {
-    s.nm.style.fontSize = '100px';
-    const w = s.nm.querySelector('.clip').scrollWidth;
-    s.nm.style.fontSize = Math.min(100 * W * 0.86 / w, W * 0.25, VH * 0.11) + 'px';
+  for (const l of L) {
+    l.nm.style.fontSize = '100px';
+    const w = l.nm.querySelector('.clip').scrollWidth;
+    l.nm.style.fontSize = Math.min(100 * W * 0.86 / w, W * 0.25, VH * 0.11) + 'px';
   }
   const wm = $('#wm'); wm.style.fontSize = '100px';
   const ww = Math.max(...[...wm.querySelectorAll('.t')].map(l => l.getBoundingClientRect().width));
   wm.style.fontSize = (100 * W * 0.9 / ww) + 'px';
 }
-measure();
-let lastW = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; measure(); fit(); } });
 
-const mark = $('.mark'), outro = $('#outro');
-function frame() {
-  const m = ease(clamp01(scrollY / (VH * 0.7)));
+/* ---------- WebGL: the screens burn in out of the red, melt into each other, and sit on a faint reflection ---------- */
+const cv = $('#gl');
+const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
+const VS = `precision highp float;
+attribute vec2 aUv;
+uniform vec2 uRes; uniform vec4 uRect; uniform float uTilt, uScale, uVel, uRefl, uLift;
+varying vec2 vUv;
+void main() {
+  vec2 uv = aUv;
+  vec2 c = uRect.xy + uRect.zw * 0.5;
+  float w = uRect.z * uScale, h = uRect.w * uScale;
+  vec3 p = vec3((uv.x - 0.5) * w, (uv.y - 0.5) * h, 0.0);
+  float arc = sin(uv.x * 3.14159);
+  p.z -= uVel * arc * 90.0;                       // the sheet bows with the scroll
+  p.y += uVel * arc * 14.0;
+  if (uRefl > 0.5) p.y = h + 10.0 - p.y;          // mirrored under the card
+  float cs = cos(uTilt), sn = sin(uTilt);
+  p = vec3(p.x, p.y * cs - p.z * sn, p.y * sn + p.z * cs);
+  p.y -= uLift;
+  float f = 1500.0 / (1500.0 + p.z);
+  vec2 s = c + p.xy * f;
+  gl_Position = vec4(s.x / uRes.x * 2.0 - 1.0, 1.0 - s.y / uRes.y * 2.0, 0.0, 1.0);
+  vUv = uv;
+}`;
+const FS = `precision highp float;
+uniform sampler2D uA, uB;
+uniform float uMix, uRev, uVel, uRefl, uSeed, uTime;
+varying vec2 vUv;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+vec3 tap(sampler2D t, vec2 uv, float ca) {
+  return vec3(texture2D(t, uv + vec2(ca, 0.0)).r, texture2D(t, uv).g, texture2D(t, uv - vec2(ca, 0.0)).b);
+}
+void main() {
+  vec2 uv = vUv;
+  vec3 ember = vec3(1.0, 0.24, 0.07);
+  // burn in: rises from the bottom edge through smoke
+  float n = fbm(uv * vec2(3.4, 2.1) + uSeed + uTime * 0.04);
+  float d = (1.0 - uv.y) * 0.55 + n * 0.45;
+  float r = uRev * 1.2 - 0.1;
+  float vis = smoothstep(r, r - 0.03, d);
+  float live = step(0.001, uRev) * (1.0 - step(0.999, uRev));
+  float glow = exp(-abs(d - r) * 38.0) * live;
+  // melt from one screen to the next: a seam sweeps across, the pixels push apart around it
+  float n2 = fbm(uv * vec2(2.6, 1.7) + uSeed * 1.7 + 9.0);
+  float d2 = uv.x * 0.55 + n2 * 0.45;
+  float m = uMix * 1.3 - 0.15;
+  float k = smoothstep(m, m - 0.035, d2);
+  float push = sin(clamp(uMix, 0.0, 1.0) * 3.14159);
+  vec2 off = vec2((n2 - 0.5) * 0.16, (n - 0.5) * 0.07) * push;
+  float ca = abs(uVel) * 0.012 + push * 0.004 + (1.0 - uRev) * 0.01;
+  vec3 col = mix(tap(uA, uv + off * (1.0 - k), ca), tap(uB, uv - off * k, ca), k);
+  float seam = exp(-abs(d2 - m) * 32.0) * push;
+  col = mix(col, col * 0.6 + ember * 0.9, seam * 0.8) + ember * glow * vis * 1.0;
+  float a = max(vis, glow * 0.85);
+  col = mix(col, ember * 1.3, glow * (1.0 - vis));
+  if (uRefl > 0.5) a *= 0.16 * smoothstep(0.5, 1.0, uv.y);
+  gl_FragColor = vec4(col * a, a);
+}`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const U = {}; ['uRes', 'uRect', 'uTilt', 'uScale', 'uVel', 'uRefl', 'uLift', 'uA', 'uB', 'uMix', 'uRev', 'uSeed', 'uTime'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+// a finely divided sheet so it can bow
+const GX = 48, GY = 30, verts = [], idx = [];
+for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) verts.push(x / GX, y / GY);
+for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) { const a = y * (GX + 1) + x, b = a + 1, c = a + GX + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+const aUv = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
+gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
+function texOf(im) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+let DPR = 1;
+function resizeGL() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+function drawSheet(ta, tb, mix, rev, tilt, scale, lift, seed, vel, t) {
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ta);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tb);
+  gl.uniform4f(U.uRect, CARD.x * DPR, CARD.y * DPR, CARD.w * DPR, CARD.h * DPR);
+  gl.uniform1f(U.uMix, mix); gl.uniform1f(U.uRev, rev); gl.uniform1f(U.uTilt, tilt); gl.uniform1f(U.uScale, scale);
+  gl.uniform1f(U.uLift, lift * DPR); gl.uniform1f(U.uSeed, seed); gl.uniform1f(U.uVel, vel); gl.uniform1f(U.uTime, t);
+  for (const refl of [1, 0]) { gl.uniform1f(U.uRefl, refl); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); }
+}
+
+/* ---------- the film ---------- */
+const mark = $('.mark'), dark = $('.dark'), intro = $('.intro');
+let lastY = 0, vel = 0;
+function frame(now) {
+  const y = scrollY, T = y / VH;
+  vel += (((y - lastY) / VH) * 6 - vel) * 0.18; lastY = y;
+  const v = Math.max(-1, Math.min(1, vel));
+  const m = ease(clamp01(T / 0.7));
   mark.style.transform = `translateX(-50%) translateY(${-m * VH * 0.035}px) scale(${1 - m * 0.3})`;
+  dark.style.opacity = (clamp01(T - 0.2) * 0.3).toFixed(3);
 
-  for (const s of S) {
-    const r = s.sec.getBoundingClientRect();
-    if (r.bottom < -VH * 0.2 || r.top > VH * 1.2) continue;
-    const u = -r.top / VH;                       // screens scrolled since the stage locked
-    // 1. the opener: full screen, rides in with the stage, then shrinks into its card over a blur of itself
-    const o = ease(clamp01(u / OPEN));
-    const c0 = s.cards[0];
-    c0.style.left = lerp(0, CARD.x, o) + 'px'; c0.style.top = lerp(0, CARD.y, o) + 'px';
-    c0.style.width = lerp(W, CARD.w, o) + 'px'; c0.style.height = lerp(VH, CARD.h, o) + 'px';
-    c0.style.borderRadius = (o * 4) + 'px';
-    s.imgs[0].style.transform = `scale(${lerp(1.2, 1, o)})`;
-    s.blur.style.opacity = o.toFixed(3);
-    s.blur.style.transform = `scale(${1 + (1 - o) * 0.2})`;
-    // 2. the rest swipe in from the right, cover-flow, pushing the earlier ones back
-    const n = s.cards.length;
-    const a = s.cards.map((_, i) => i === 0 ? 1 : ease(clamp01((u - OPEN - (i - 1) * STEP) / STEP)));
-    let above = 0;
-    for (let i = n - 1; i >= 0; i--) {
-      const ai = a[i], k = Math.min(above, 3);
-      let tf = '';
-      if (i > 0) tf += `translateX(${(1 - ai) * 118}%) rotateY(${-(1 - ai) * 50}deg) rotateZ(${(1 - ai) * 6}deg) `;
-      tf += `translateX(${-k * 14}%) translateY(${-k * 4}%) rotateY(${k * 22}deg) scale(${1 - k * 0.14})`;
-      s.cards[i].style.transform = tf;
-      s.cards[i].style.zIndex = i;
-      s.cards[i].style.visibility = (i > 0 && ai <= 0) ? 'hidden' : 'visible';
-      s.dims[i].style.opacity = Math.min(0.75, k * 0.45).toFixed(3);
-      above += ai;
-    }
-    // 3. the name rises letter by letter as the opener settles, and lifts away as the stage scrolls on
-    const leave = clamp01((VH - r.bottom) / (VH * 0.5));
-    s.letters.forEach((l, i) => {
-      const t = outE(clamp01(o * 1.7 - 0.45 - i * 0.07));
-      const out = clamp01(leave * 1.6 - i * 0.06);
-      l.style.transform = `translateY(${(1 - t) * 110 - out * 110}%)`;
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.uRes, cv.width, cv.height);
+  L.forEach((l, j) => {
+    const x = T - at(j);
+    const vis = x > -0.05 && x < LEN + 0.05;
+    l.el.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis || !l.tex.length) return;
+    const rin = ease(clamp01(x / IN));
+    const rout = ease(clamp01((x - (LEN - OUT)) / OUT));
+    const s1 = ease(clamp01((x - IN) / STEP)), s2 = ease(clamp01((x - IN - STEP) / STEP));
+    // which pair of screens is melting, and how far
+    const [ta, tb, mix] = s1 < 1 ? [l.tex[0], l.tex[1], s1] : [l.tex[1], l.tex[2], s2];
+    const rev = rout > 0 ? 1 - rout : rin;
+    const tilt = (1 - rin) * 0.55 - rout * 0.35;
+    const scale = 0.9 + rin * 0.1 + rout * 0.06;
+    const lift = (1 - rin) * -40 + rout * 60;
+    drawSheet(ta, tb, mix, rev, tilt, scale, lift, j * 3.1, v, now / 1000);
+    // text: the name rises with the burn-in, lifts away on the way out
+    l.letters.forEach((c, i) => {
+      const t = outE(clamp01(rin * 1.5 - 0.25 - i * 0.07));
+      const o = clamp01(rout * 1.7 - i * 0.07);
+      c.style.transform = `translateY(${(1 - t) * 110 - outE(o) * 110}%)`;
     });
-    s.sub.style.opacity = (clamp01(o * 2.5 - 1.4) * (1 - leave)).toFixed(3);
-    s.meta.style.opacity = clamp01(o * 2 - 0.6).toFixed(3);
-    s.dots.forEach((d, i) => d.style.setProperty('--p', i === 0 ? o : a[i]));
-  }
-  outro.classList.toggle('on', outro.getBoundingClientRect().top < VH * 0.6);
+    const tx = clamp01(rin * 2 - 0.8) * (1 - clamp01(rout * 2));
+    l.sub.style.opacity = tx.toFixed(3); l.meta.style.opacity = tx.toFixed(3);
+    l.sub.style.transform = `translateY(${(1 - tx) * 12}px)`;
+    l.dots.forEach((d, i) => d.style.setProperty('--p', i === 0 ? rin : i === 1 ? s1 : s2));
+  });
+  outro.classList.toggle('on', T > END - 0.15);
   requestAnimationFrame(frame);
 }
 
 // tap anywhere: autoplay for a clean screen recording (tap again to stop)
 let auto = null;
 function stops() {
-  const L = [{ y: 0, hold: 1700 }];
-  for (const s of S) {
-    const top = s.sec.offsetTop;
-    L.push({ y: top, hold: 450 });
-    L.push({ y: top + OPEN * VH, hold: 1300 });
-    for (let i = 1; i < s.cards.length; i++) L.push({ y: top + (OPEN + i * STEP) * VH, hold: 1150 });
-  }
-  L.push({ y: outro.offsetTop + outro.offsetHeight - VH, hold: 1e9 });
-  return L;
+  const S = [{ y: 0, hold: 1700 }];
+  P.forEach((_, j) => [IN, IN + STEP, IN + 2 * STEP].forEach((o, i) => S.push({ y: (at(j) + o) * VH, hold: i === 0 ? 1400 : 1250 })));
+  S.push({ y: (TOTAL - 1) * VH, hold: 1e9 });
+  return S;
 }
 function play() {
-  const L = stops();
-  let idx = L.findIndex(s => s.y > scrollY + 4); if (idx < 0) return stop();
+  const S = stops();
+  let idx = S.findIndex(s => s.y > scrollY + 4); if (idx < 0) return stop();
   let from = scrollY, t0 = performance.now() + 600, dur = 0, holding = false;
-  const go = () => { from = scrollY; dur = Math.max(1000, Math.min(1800, Math.abs(L[idx].y - from) / VH * 1400)); };
+  const go = () => { from = scrollY; dur = Math.max(1300, Math.min(2300, Math.abs(S[idx].y - from) / VH * 1500)); };
   go();
   auto = function step(now) {
     if (!auto) return;
     const t = (now - t0) / dur;
     if (!holding) {
-      if (t >= 0) scrollTo(0, from + (L[idx].y - from) * ease(clamp01(t)));
-      if (t >= 1) { holding = true; t0 = now + L[idx].hold; }
+      if (t >= 0) scrollTo(0, from + (S[idx].y - from) * ease(clamp01(t)));
+      if (t >= 1) { holding = true; t0 = now + S[idx].hold; }
     } else if (now >= t0) {
-      idx++; if (idx >= L.length) return stop();
+      idx++; if (idx >= S.length) return stop();
       holding = false; go(); t0 = now;
     }
     requestAnimationFrame(step);
@@ -292,9 +363,14 @@ function play() {
 function stop() { auto = null; }
 addEventListener('click', () => { $('#hint').classList.add('gone'); auto ? stop() : play(); });
 
+measure();
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; measure(); fit(); } });
+
 // wait for every image and font so nothing pops in on camera
-const all = [...document.images];
+const all = [...document.images, ...L.flatMap(l => l.imgs)];
 Promise.all([document.fonts.ready, ...all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))]).then(() => {
+  for (const l of L) l.tex = l.imgs.map(texOf);
   fit();
   scrollTo(0, 0);
   document.documentElement.className = '';
