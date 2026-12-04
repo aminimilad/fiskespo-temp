@@ -238,13 +238,9 @@ void main() {
   vUv = uv;
 }`;
 const FS = `precision highp float;
-uniform sampler2D uA, uB;
+uniform sampler2D uA, uB, uN;
 uniform float uMix, uRev, uVel, uRefl, uSeed, uTime;
 varying vec2 vUv;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
 vec3 tap(sampler2D t, vec2 uv, float ca) {
   return vec3(texture2D(t, uv + vec2(ca, 0.0)).r, texture2D(t, uv).g, texture2D(t, uv - vec2(ca, 0.0)).b);
 }
@@ -252,14 +248,14 @@ void main() {
   vec2 uv = vUv;
   vec3 ember = vec3(1.0, 0.24, 0.07);
   // burn in: rises from the bottom edge through smoke
-  float n = fbm(uv * vec2(3.4, 2.1) + uSeed + uTime * 0.04);
+  float n = texture2D(uN, uv * vec2(0.425, 0.26) + vec2(uSeed * 0.13, uTime * 0.005)).r;   // smoke, baked once (see noiseTex)
   float d = (1.0 - uv.y) * 0.55 + n * 0.45;
   float r = uRev * 1.2 - 0.1;
   float vis = smoothstep(r, r - 0.03, d);
   float live = step(0.001, uRev) * (1.0 - step(0.999, uRev));
   float glow = exp(-abs(d - r) * 38.0) * live;
   // melt from one screen to the next: a seam sweeps across, the pixels push apart around it
-  float n2 = fbm(uv * vec2(2.6, 1.7) + uSeed * 1.7 + 9.0);
+  float n2 = texture2D(uN, uv * vec2(0.325, 0.21) + vec2(uSeed * 0.29 + 0.5, 0.37)).g;
   float d2 = uv.x * 0.55 + n2 * 0.45;
   float m = uMix * 1.3 - 0.15;
   float k = smoothstep(m, m - 0.035, d2);
@@ -280,7 +276,7 @@ const prog = gl.createProgram();
 gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
 if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
 gl.useProgram(prog);
-const U = {}; ['uRes', 'uRect', 'uTilt', 'uScale', 'uVel', 'uRefl', 'uLift', 'uA', 'uB', 'uMix', 'uRev', 'uSeed', 'uTime'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+const U = {}; ['uRes', 'uRect', 'uTilt', 'uScale', 'uVel', 'uRefl', 'uLift', 'uA', 'uB', 'uN', 'uMix', 'uRev', 'uSeed', 'uTime'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
 // a finely divided sheet so it can bow
 const GX = 48, GY = 30, verts = [], idx = [];
 for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) verts.push(x / GX, y / GY);
@@ -289,7 +285,29 @@ gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
 const aUv = gl.getAttribLocation(prog, 'aUv'); gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 0, 0);
 gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1);
+gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); gl.uniform1i(U.uN, 2);
+// the smoke pattern is computed once here, not per pixel per frame: a tiling 256² fractal noise, two variants in R and G
+(function noiseTex() {
+  const N = 256, data = new Uint8Array(N * N * 4);
+  const lat = (per, seed) => { const a = new Float32Array(per * per); let x = seed * 9301 + 49297;
+    for (let i = 0; i < a.length; i++) { x = (x * 9301 + 49297) % 233280; a[i] = x / 233280; } return a; };
+  const layers = [0, 1].map(c => [8, 16, 32, 64].map((per, o) => ({ per, g: lat(per, c * 7 + o + 1), amp: 0.5 / (1 << o) })));
+  const sm = t => t * t * (3 - 2 * t);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let c = 0; c < 2; c++) {
+    let v = 0;
+    for (const { per, g, amp } of layers[c]) {
+      const fx = x / N * per, fy = y / N * per, ix = Math.floor(fx), iy = Math.floor(fy), tx = sm(fx - ix), ty = sm(fy - iy);
+      const at = (i, j) => g[((j % per) * per) + (i % per)];
+      v += amp * ((at(ix, iy) * (1 - tx) + at(ix + 1, iy) * tx) * (1 - ty) + (at(ix, iy + 1) * (1 - tx) + at(ix + 1, iy + 1) * tx) * ty);
+    }
+    data[(y * N + x) * 4 + c] = Math.round(v / 0.9375 * 255);
+  }
+  const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.activeTexture(gl.TEXTURE0);
+})();
 function texOf(im) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
@@ -314,7 +332,7 @@ function drawSheet(ta, tb, mix, rev, tilt, scale, lift, seed, vel, t) {
 
 /* ---------- the film ---------- */
 const mark = $('.mark'), dark = $('.dark'), intro = $('.intro');
-let lastY = 0, vel = 0;
+let lastY = 0, vel = 0, lastKey = '', texReady = 0;
 function frame(now) {
   const y = scrollY, T = y / VH;
   vel += (((y - lastY) / VH) * 6 - vel) * 0.18; lastY = y;
@@ -327,8 +345,7 @@ function frame(now) {
   intro.style.opacity = (1 - g).toFixed(3);
   intro.style.visibility = g >= 1 ? 'hidden' : 'visible';
 
-  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.uniform2f(U.uRes, cv.width, cv.height);
+  const draws = [];
   L.forEach((l, j) => {
     const x = T - at(j);
     const vis = x > -0.05 && x < LEN + 0.05;
@@ -343,7 +360,7 @@ function frame(now) {
     const tilt = (1 - rin) * 0.55 - rout * 0.35;
     const scale = 0.9 + rin * 0.1 + rout * 0.06;
     const lift = (1 - rin) * -40 + rout * 60;
-    drawSheet(ta, tb, mix, rev, tilt, scale, lift, j * 3.1, v, now / 1000);
+    if (rev > 0) draws.push([ta, tb, mix, rev, tilt, scale, lift, j * 3.1]);
     // text: the name rises with the burn-in, lifts away on the way out
     l.letters.forEach((c, i) => {
       const t = outE(clamp01(rin * 1.5 - 0.25 - i * 0.07));
@@ -355,6 +372,15 @@ function frame(now) {
     l.sub.style.transform = `translateY(${(1 - tx) * 12}px)`;
     l.dots.forEach((d, i) => d.style.setProperty('--p', i === 0 ? rin : i === 1 ? s1 : s2));
   });
+  // redraw only when something moved: a still frame costs nothing, so the text and scroll stay smooth
+  const burning = draws.some(d => d[3] < 1);
+  const key = draws.map(d => d.slice(2).map(n => n.toFixed(4)).join()).join('|') + '|' + v.toFixed(3) + '|' + texReady;
+  if (key !== lastKey || burning) {
+    lastKey = key;
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.uRes, cv.width, cv.height);
+    for (const d of draws) drawSheet(...d, v, now / 1000);
+  }
   outro.classList.toggle('on', T > END - 0.15);
   requestAnimationFrame(frame);
 }
@@ -396,8 +422,13 @@ addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidt
 
 // wait for every image and font so nothing pops in on camera
 const all = [...document.images, ...L.flatMap(l => l.imgs)];
-Promise.all([document.fonts.ready, ...all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))]).then(() => {
+Promise.all([document.fonts.ready, ...all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))]).then(async () => {
+  await Promise.all(L.flatMap(l => l.imgs).map(im => im.decode ? im.decode().catch(() => 0) : 0));
   for (const l of L) l.tex = l.imgs.map(texOf);
+  gl.uniform2f(U.uRes, cv.width, cv.height);
+  for (const l of L) for (const t of l.tex) drawSheet(t, t, 0, 1, 0, 0.01, 0, 0, 0, 0);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.finish();
+  texReady = 1;
   fit();
   scrollTo(0, 0);
   document.documentElement.className = 'lock';
