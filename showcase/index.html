@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140303">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Studio Milad Showcase</title>
+<style>
+@font-face { font-family: HN; src: url(../assets/fonts/HelveticaNowDisplay-Bold.ttf); font-weight: 700; }
+@font-face { font-family: HN; src: url(../assets/fonts/HelveticaNowDisplay-Medium.ttf); font-weight: 500; }
+@font-face { font-family: AD; src: url(../assets/fonts/ApparelDisplay-Italic.otf); font-style: italic; }
+:root { --vh: 1vh; --w: min(100vw, 480px); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: #0b0202; -webkit-text-size-adjust: 100%; }
+body { font-family: HN, Helvetica, Arial, sans-serif; font-weight: 500; color: #f4ece6; overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html.loading body { overflow: hidden; }
+
+/* moving red field behind everything */
+.bg { position: fixed; inset: -18%; z-index: 0; background: #3a0505 url(img/bg.webp) center / cover;
+  animation: drift 16s ease-in-out infinite alternate; will-change: transform; }
+.bg2 { position: fixed; inset: -25%; z-index: 0; background: url(img/bg.webp) center / cover; opacity: .55; mix-blend-mode: screen;
+  transform: scale(-1.2, 1.2); animation: drift2 21s ease-in-out infinite alternate; filter: blur(10px) saturate(1.3); }
+@keyframes drift { from { transform: scale(1) rotate(0) translate(0, 0); } to { transform: scale(1.18) rotate(7deg) translate(4%, -3%); } }
+@keyframes drift2 { from { transform: scale(-1.2, 1.2) rotate(0); } to { transform: scale(-1.35, 1.35) rotate(-12deg) translate(-5%, 4%); } }
+.shade { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: #050000; opacity: 0; }
+.grain { position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .6s steps(4) infinite; }
+@keyframes grain { 0% { transform: translate(0, 0); } 25% { transform: translate(-6%, 4%); } 50% { transform: translate(5%, -3%); } 75% { transform: translate(-3%, -6%); } }
+
+/* S–M© mark, fixed at the top: big on the opening screen, header size after */
+.mark { position: fixed; z-index: 40; left: 50%; top: calc(var(--vh) * 7 + env(safe-area-inset-top)); width: calc(var(--w) * .36);
+  transform-origin: 50% 0; transform: translateX(-50%); pointer-events: none; }
+.mark svg { display: block; width: 100%; height: auto; fill: #fff; overflow: visible; }
+.mark .in { opacity: 0; transform: translateY(30%); transition: opacity 1s, transform 1.4s cubic-bezier(.16, 1, .3, 1); }
+.ready .mark .in { opacity: 1; transform: none; }
+
+main { position: relative; z-index: 2; }
+.col { width: var(--w); margin: 0 auto; position: relative; }
+
+/* opening screen: the mark up top, the whole body of work in a grid below (Image 69) */
+.intro { height: calc(var(--vh) * 100); position: relative; }
+.grid { position: absolute; left: 0; right: 0; bottom: calc(var(--vh) * 7); padding: 0 5.3%; display: grid;
+  grid-template-columns: repeat(4, 1fr); gap: 3.4vw 3.3%; }
+@media (min-width: 480px) { .grid { gap: 16px 3.3%; } }
+.grid img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; opacity: 0; transform: translateY(40px) scale(.9);
+  transition: opacity .8s, transform 1.2s cubic-bezier(.16, 1, .3, 1); box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .7); }
+.ready .grid img { opacity: 1; transform: none; }
+.intro .kicker { position: absolute; left: 5.3%; right: 5.3%; top: calc(var(--vh) * 26); display: flex; justify-content: space-between;
+  font-size: 11px; letter-spacing: .02em; text-transform: uppercase; opacity: 0; transition: opacity 1s .9s; }
+.ready .intro .kicker { opacity: .8; }
+
+/* one sticky stage per project: its screens deal in on top of each other */
+.proj { position: relative; }
+.stage { position: sticky; top: 0; height: calc(var(--vh) * 100); overflow: hidden; }
+.deck { position: absolute; left: 6%; right: 6%; top: 50%; aspect-ratio: 16 / 10; transform: translateY(-38%); perspective: 1400px; }
+.card { position: absolute; inset: 0; border-radius: 5px; overflow: hidden; background: #1a0606; will-change: transform;
+  box-shadow: 0 30px 50px -18px rgba(0, 0, 0, .8), 0 2px 6px rgba(0, 0, 0, .35); transform-origin: 50% 100%; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card i { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+.name { position: absolute; left: 5%; right: 5%; top: calc(var(--vh) * 22); font-weight: 700; line-height: .82;
+  letter-spacing: -.055em; font-size: calc(var(--w) * .205); white-space: nowrap; }
+.name span { display: inline-block; transform: translateY(105%); }
+.name .clip { display: block; overflow: hidden; padding-bottom: .06em; }
+.meta { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 9); display: flex; justify-content: space-between;
+  align-items: flex-end; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+.meta b { font-weight: 500; opacity: .6; }
+.meta em { font-family: AD; text-transform: none; font-size: 26px; letter-spacing: -.01em; line-height: .8; }
+.bar { position: absolute; left: 5.3%; right: 5.3%; bottom: calc(var(--vh) * 6.6); height: 1px; background: rgba(255, 255, 255, .22); }
+.bar u { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #fff; transform-origin: 0 0; transform: scaleX(0); }
+
+/* closing screen */
+.outro { height: calc(var(--vh) * 130); position: relative; }
+.outro .stage { display: flex; flex-direction: column; justify-content: flex-end; }
+.end { padding: 0 5.3% calc(var(--vh) * 9); }
+.end h2 { font-weight: 700; letter-spacing: -.055em; line-height: .84; font-size: calc(var(--w) * .16); }
+.end h2 em { font-family: AD; font-weight: 400; letter-spacing: -.02em; }
+.end p { margin-top: 22px; display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; opacity: .8; }
+.end .o { opacity: 0; transform: translateY(30px); transition: opacity .9s, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
+.end.on .o { opacity: 1; transform: none; }
+.end.on .o:nth-child(2) { transition-delay: .15s; }
+
+.hint { position: fixed; z-index: 60; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 10px; opacity: .45;
+  text-transform: uppercase; letter-spacing: .08em; transition: opacity .4s; }
+.auto .hint, .hint.gone { opacity: 0; }
+</style>
+</head>
+<body>
+<script>document.documentElement.className = 'loading';</script>
+<div class="bg"></div><div class="bg2"></div><div class="shade"></div>
+
+<div class="mark"><div class="in">
+  <!-- mirrored S, a rule, M and © (Image 69) -->
+  <svg viewBox="-17 -760 2147 790" aria-label="S–M">
+    <path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/>
+    <rect x="625" y="-392" width="400" height="80"/>
+    <path transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/>
+    <circle cx="1985" cy="-612" r="118" fill="none" stroke="#fff" stroke-width="26"/>
+    <text x="1985" y="-560" text-anchor="middle" font-family="HN, Helvetica, Arial" font-weight="700" font-size="150">C</text>
+  </svg>
+</div></div>
+
+<main>
+  <section class="intro col">
+    <div class="kicker"><span>Selected work</span><span>2026</span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <div id="projects"></div>
+  <section class="outro col">
+    <div class="stage">
+      <div class="end" id="end">
+        <h2 class="o">Studio<br>Milad<em>.</em></h2>
+        <p class="o"><span>Art direction, UX &amp; iOS</span><span>Malmö</span></p>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="hint" id="hint">Tap to play</div>
+<div class="grain"></div>
+
+<script>
+const P = [
+  { n: 'Argent', t: 'Gallery', y: 'Concept', k: 'argent', i: ['01-home', '02-works', '04-posters', '03-band', '05-mobile'] },
+  { n: 'Vespers', t: 'Perfume', y: 'Concept', k: 'vespers', i: ['06-lookbook', '01-collection', '02-product', '03-poster', '04-mobile'] },
+  { n: 'Marlow', t: 'Interiors', y: 'Concept', k: 'marlow', i: ['01-home', '03-rooms', '04-project', '02-room', '06-mobile'] },
+  { n: 'Stepwell', t: 'Architecture', y: 'Concept', k: 'stepwell', i: ['01-home', '03-projects', '02-identity', '04-project', '06-phones'] },
+  { n: 'Lull', t: 'Lighting', y: 'Concept', k: 'lull', i: ['01-home', '02-front', '03-lamps', '04-dome', '05-mobile'] },
+  { n: 'Foliera', t: 'Kitchens', y: 'Client', k: 'folierakoket', i: ['01-hero', '02-bygg-ditt-kok', '03-om-oss', '04-mobil'] },
+];
+const STEP = 0.75;   // screens of scrolling per card dealt
+const HOLD = 0.7;    // screens of rest once the last card is down
+const $ = (s, el = document) => el.querySelector(s);
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const outE = t => 1 - Math.pow(1 - t, 3);
+
+// one height for the whole session, so Safari's toolbar coming and going doesn't jolt the layout
+let VH = innerHeight;
+const setVH = () => { VH = innerHeight; document.documentElement.style.setProperty('--vh', VH / 100 + 'px'); };
+setVH();
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; setVH(); } });
+
+// opening grid: four from every project, Image 69 style
+const grid = $('#grid');
+const thumbs = [];
+for (let r = 0; r < 4; r++) for (const p of P) thumbs.push(`img/t-${p.k}-${p.i[(r + P.indexOf(p)) % p.i.length]}.webp`);
+thumbs.slice(0, 16).forEach((src, i) => {
+  const im = new Image(); im.src = src; im.style.transitionDelay = (0.25 + i * 0.045) + 's'; grid.appendChild(im);
+});
+
+// project stages
+const box = $('#projects');
+const S = P.map((p, pi) => {
+  const sec = document.createElement('section');
+  sec.className = 'proj col';
+  sec.style.height = `calc(var(--vh) * ${100 + (p.i.length - 1) * STEP * 100 + HOLD * 100})`;
+  sec.innerHTML = `<div class="stage">
+      <div class="name"><span class="clip">${[...p.n].map(c => `<span>${c}</span>`).join('')}</span></div>
+      <div class="deck">${p.i.map(f => `<div class="card"><img src="img/${p.k}-${f}.webp" alt=""><i></i></div>`).join('')}</div>
+      <div class="meta"><span><b>${String(pi + 1).padStart(2, '0')} / ${String(P.length).padStart(2, '0')}</b><br>${p.t}, ${p.y.toLowerCase()}</span><em>${p.y === 'Client' ? 'for Foliera Köket' : 'Studio Milad'}</em></div>
+      <div class="bar"><u></u></div>
+    </div>`;
+  box.appendChild(sec);
+  return { sec, p, cards: [...sec.querySelectorAll('.card')], dims: [...sec.querySelectorAll('.card i')],
+    letters: [...sec.querySelectorAll('.name span span')], bar: $('.bar u', sec) };
+});
+
+const mark = $('.mark'), shade = $('.shade'), end = $('#end');
+
+function frame() {
+  const y = scrollY;
+  // the mark shrinks into a header over the first screen
+  const m = ease(clamp01(y / (VH * 0.7)));
+  mark.style.transform = `translateX(-50%) translateY(${-m * VH * 0.035}px) scale(${1 - m * 0.3})`;
+  shade.style.opacity = (m * 0.28).toFixed(3);
+
+  for (const s of S) {
+    const r = s.sec.getBoundingClientRect();
+    if (r.bottom < -VH * 0.2 || r.top > VH * 1.2) continue;
+    const n = s.cards.length;
+    const u = -r.top / (VH * STEP);            // cards dealt so far (fractional)
+    const enter = clamp01(1 - r.top / VH);     // the stage sliding up into view
+    // dealt amount for every card; the first one rides in with the stage
+    const a = s.cards.map((_, i) => i === 0 ? outE(enter) : ease(clamp01(u - (i - 1))));
+    let above = 0;
+    for (let i = n - 1; i >= 0; i--) {
+      const ai = a[i], d = above;               // d: how many cards now sit on top of this one
+      let tf;
+      if (i === 0) {
+        tf = `translateY(${(1 - ai) * 70}%) rotateX(${(1 - ai) * 38}deg) scale(${0.82 + ai * 0.18})`;
+      } else {
+        const side = i % 2 ? 1 : -1;
+        tf = `translateY(${(1 - ai) * (VH * 0.95)}px) rotate(${(1 - ai) * 9 * side}deg) rotateX(${(1 - ai) * 24}deg)`;
+      }
+      const k = Math.min(d, 4);
+      tf += ` translateY(${-k * 9}%) scale(${1 - k * 0.075})`;
+      s.cards[i].style.transform = tf;
+      s.cards[i].style.zIndex = i;
+      s.dims[i].style.opacity = Math.min(0.7, k * 0.24).toFixed(3);
+      s.cards[i].style.visibility = (i > 0 && ai <= 0) ? 'hidden' : 'visible';
+      above += ai;
+    }
+    // the name rises letter by letter as the stage arrives, leaves as it goes
+    s.letters.forEach((l, i) => {
+      const t = outE(clamp01(enter * 1.6 - 0.35 - i * 0.07));
+      l.style.transform = `translateY(${(1 - t) * 105}%)`;
+    });
+    const total = (n - 1) * STEP * VH;
+    s.bar.style.transform = `scaleX(${clamp01(-r.top / Math.max(1, total))})`;
+  }
+  const er = end.getBoundingClientRect();
+  end.classList.toggle('on', er.top < VH * 0.95);
+  requestAnimationFrame(frame);
+}
+
+// tap anywhere: autoplay for a clean screen recording (tap again to stop)
+let auto = null;
+function stops() {
+  const list = [0];
+  for (const s of S) {
+    const top = s.sec.offsetTop;
+    for (let i = 0; i < s.cards.length; i++) list.push({ y: top + i * STEP * VH, hold: i === 0 ? 1500 : 1150 });
+  }
+  list.push({ y: document.documentElement.scrollHeight - VH, hold: 99999 });
+  return list.map(v => typeof v === 'number' ? { y: v, hold: 1600 } : v);
+}
+function play() {
+  document.documentElement.classList.add('auto');
+  const L = stops();
+  let idx = L.findIndex(s => s.y > scrollY + 4); if (idx < 0) return stop();
+  let from = scrollY, t0 = performance.now() + 700, dur = 0, holding = false;
+  const go = () => { from = scrollY; dur = Math.max(1100, Math.min(1700, Math.abs(L[idx].y - from) / VH * 1500)); };
+  go();
+  auto = function step(now) {
+    if (!auto) return;
+    const t = (now - t0) / dur;
+    if (!holding) {
+      if (t >= 0) scrollTo(0, from + (L[idx].y - from) * ease(clamp01(t)));
+      if (t >= 1) { holding = true; t0 = now + L[idx].hold; }
+    } else if (now >= t0) {
+      idx++; if (idx >= L.length) return stop();
+      holding = false; go(); t0 = now;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(auto);
+}
+function stop() { auto = null; document.documentElement.classList.remove('auto'); }
+addEventListener('click', () => { $('#hint').classList.add('gone'); auto ? stop() : play(); });
+
+// wait for every image so nothing pops in on camera
+const all = [...document.images];
+Promise.all(all.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => {
+  scrollTo(0, 0);
+  document.documentElement.className = '';
+  requestAnimationFrame(() => document.documentElement.classList.add('ready'));
+  setTimeout(() => $('#hint').classList.add('gone'), 3500);
+});
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
