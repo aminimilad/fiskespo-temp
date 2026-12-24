@@ -91,11 +91,18 @@
     addEventListener('resize', measure);
     $$('img', inner).forEach((img) => img.complete || img.addEventListener('load', measure, { once: true }));
     const move = (dy) => { target -= dy; };
-    // wheel or trackpad over the strip, or anywhere on the gallery side, rolls the images
+    // wheel or trackpad anywhere on the page rolls the images. Only when the text column is taller than
+    // the screen (a short window) does it scroll the text first, until that reaches its end
+    const info = $('.case__info');
     addEventListener('wheel', (e) => {
-      if (!desktop.matches || e.target.closest('.case__info')) return;
+      if (!desktop.matches) return;
+      const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 32 : 1);
+      if (info && e.target.closest('.case__info') && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        const room = d > 0 ? info.scrollHeight - info.clientHeight - info.scrollTop : info.scrollTop;
+        if (room > 1) return;
+      }
       e.preventDefault();
-      move((Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * (e.deltaMode === 1 ? 32 : 1));
+      move(d);
     }, { passive: false });
     let dragY = null;
     strip.addEventListener('pointerdown', (e) => { dragY = e.clientY; strip.setPointerCapture(e.pointerId); });

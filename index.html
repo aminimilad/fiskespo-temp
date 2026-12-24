@@ -14,6 +14,8 @@
     try {
       var nav = performance.getEntriesByType('navigation')[0];
       if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+      // the browser's back button from a project (page not kept in memory): no loader, straight to #work
+      if (nav && nav.type === 'back_forward' && location.hash) sessionStorage.setItem('ms-nav', '1');
     } catch (e) {}
     document.documentElement.classList.add('js');
     // came here through a link on the site: no loader, just fade in (art-yakushev)
@@ -263,6 +265,6 @@
   <script src="js/gradient.js?v=20"></script>
   <script src="js/transition.js?v=1"></script>
   <script src="js/main.js?v=22"></script>
-  <script src="js/works.js?v=11"></script>
+  <script src="js/works.js?v=13"></script>
 </body>
 </html>

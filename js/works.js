@@ -10,6 +10,8 @@
   const links = [...sec.querySelectorAll('.wg__item')];
   const canvas = sec.querySelector('.wg__gl');
   const N = links.length;
+  // opening a project marks this page #work: the browser's back button then comes back to the work section
+  links.forEach((a) => a.addEventListener('click', () => { try { history.replaceState(history.state, '', '#work'); } catch (e) {} }));
   const desktop = matchMedia('(min-width: 861px)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noGl = () => document.documentElement.classList.add('no-gl');
