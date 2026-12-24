@@ -304,6 +304,7 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------------- SKILLS ---------------- */
 .skills {
   position: relative;
+  z-index: 2;                     /* slides up over the work section (parallax in js/main.js) */
   padding: var(--s7) var(--gut);
   background:
     radial-gradient(60% 50% at 85% 20%, rgba(170, 30, 16, 0.55), transparent 70%),

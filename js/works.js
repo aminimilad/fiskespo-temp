@@ -3,7 +3,8 @@
    Swipe sideways on the trackpad, drag, or use the arrow keys; it loops for ever and moves on by itself when
    left alone. The project's name sits over the middle panel, its type just inside it, the count below.
    Click the middle panel (or any you can see) to open the project.
-   Phones (and browsers without WebGL) get the plain list of cards from the HTML instead.
+   Phones get the same row, swiped with a finger; browsers without WebGL get the plain list of cards.
+   The section is as tall as the bent panels at the screen's edges, so nothing is cut off.
    The earlier version (covers over a red grid floor) is kept on the branch saved/work-grid-film. */
 (() => {
   const sec = document.querySelector('.wg');
@@ -11,7 +12,7 @@
   const links = [...sec.querySelectorAll('.wg__item')];
   const canvas = sec.querySelector('.wg__gl');
   const N = links.length;
-  const desktop = matchMedia('(min-width: 861px)');
+  const phone = matchMedia('(max-width: 860px)');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const noGl = () => document.documentElement.classList.add('no-gl');
 
@@ -137,18 +138,29 @@
   });
 
   /* ---------- layout ---------- */
-  const BEND_A = 0.5, BEND_K = 6;
-  let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, yc = 0;
+  // the bend starts a little inside the middle panel's edges (A) and stretches the screen's edges EDGE times
+  const EDGE = 2.3;
+  let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, step = 0, yc = 0, BEND_A = 0.5, BEND_K = 6;
   const ui = sec.querySelector('.wg__ui');
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
-    W = canvas.clientWidth; H = canvas.clientHeight;
+    W = canvas.clientWidth;
+    const small = phone.matches, wide = small ? 0.8 : 0.6;     // the middle panel's share of the width
+    ch = Math.min(W * wide * 0.56, innerHeight * (small ? 0.42 : 0.62));
+    cw = ch / 0.56;
+    step = cw + Math.max(small ? 14 : 28, W * (small ? 0.04 : 0.03));
+    BEND_A = Math.max(0.3, cw / W - 0.1);
+    BEND_K = (EDGE - 1) / Math.pow(1 - BEND_A, 2);
+    // tall enough for the most-bent edge, plus room for the name above and the count below
+    const hpx = `${Math.round(ch * EDGE + (small ? 40 : 60))}px`;
+    if (sec.style.height !== hpx) {
+      sec.style.height = hpx;
+      if (window.ScrollTrigger) requestAnimationFrame(() => ScrollTrigger.refresh());   // the page got longer
+    }
+    H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    ch = Math.min(W * 0.6 * 0.56, H * 0.62);
-    cw = ch / 0.56;
-    step = cw + Math.max(28, W * 0.03);
-    yc = -H * 0.06;                                            // the row sits a little below the middle
+    yc = 0;
     // where the panel's edges are, for the title above it and the count below (px from the top)
     ui.style.setProperty('--pt', `${H / 2 - yc - ch / 2}px`);
     ui.style.setProperty('--pb', `${H / 2 - yc + ch / 2}px`);
@@ -195,6 +207,7 @@
   const local = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
 
   canvas.addEventListener('pointerdown', (e) => {
+    local(e);
     if (e.button !== 0 || !live()) return;
     down = true; moved = 0; lastX = e.clientX; lastT = performance.now(); flick = 0;
     canvas.setPointerCapture(e.pointerId);
@@ -219,8 +232,15 @@
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
-  canvas.addEventListener('pointerleave', () => { if (!down) mx = my = -1; });
-  canvas.addEventListener('click', () => { if (moved < 6 && hover >= 0) links[hover].click(); });
+  canvas.addEventListener('pointerleave', (e) => { if (!down || e.pointerType !== 'mouse') mx = my = -1; });
+  // a tap or click opens the panel under it (worked out here too: on a phone there is no hover first)
+  let lastList = [], lastK = 0;
+  canvas.addEventListener('click', (e) => {
+    if (moved >= 6) return;
+    local(e);
+    const i = hit(lastList, lastK);
+    if (i >= 0) links[i].click();
+  });
 
   // a sideways swipe on the trackpad (or shift + wheel) moves the row; up/down is left to the page
   let wheelT;
@@ -242,11 +262,20 @@
 
   const mod = (n, m) => ((n % m) + m) % m;
 
+  // which panel is under the pointer: undo the bend at the pointer's column first
+  function hit(list, k) {
+    if (!live() || mx < 0) return -1;
+    const X = mx - W / 2, nx = X / (W / 2);
+    const Y = (H / 2 - my - yc) / bend(nx, k) + yc;
+    let i = -1;
+    for (const o of list) if (Math.abs(X - o.x) <= cw / 2 && Math.abs(Y - yc) <= ch / 2) i = o.i;
+    return i;
+  }
+
   function frame() {
     requestAnimationFrame(frame);
     const now = performance.now(), dt = Math.min(0.1, (now - lastT0) / 1000);
     lastT0 = now;
-    if (!desktop.matches) return;
     const r = sec.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) {                 // off screen: reset, so it plays in again
       if (!reduce) { intro = 0; playing = false; }
@@ -275,13 +304,8 @@
       list.push({ i, x, t });
     }
 
-    // which panel the cursor is over: undo the bend at the cursor's column first
-    hover = -1;
-    if (live() && mx >= 0) {
-      const X = mx - W / 2, nx = X / (W / 2);
-      const Y = (H / 2 - my - yc) / bend(nx, k) + yc;
-      for (const o of list) if (Math.abs(X - o.x) <= cw / 2 && Math.abs(Y - yc) <= ch / 2) hover = o.i;
-    }
+    lastList = list; lastK = k;
+    hover = phone.matches ? -1 : hit(list, k);
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -324,7 +348,9 @@
   }
 
   resize();
-  addEventListener('resize', resize);
+  // phones fire resize when the address bar slides; only a change of width needs a new layout
+  let lastW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== lastW || !phone.matches) { lastW = innerWidth; resize(); } });
   document.documentElement.classList.add('has-gl');
   requestAnimationFrame(frame);
 })();

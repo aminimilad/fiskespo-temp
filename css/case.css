@@ -252,8 +252,8 @@
 /* ---------------- WORK, WebGL film strip (front page) ---------------- */
 /* the section stays on screen while the film plays (js/works.js): 75vh for the opening, then a 120vh pause on
    the projects before the page scrolls on. Full bleed: it runs past the page gutters to the edges of the screen. */
-.wg { position: relative; height: 100vh; margin: 0 calc(-1 * var(--gut)); }
-.wg__sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.wg { position: relative; height: 100vh; margin: 0 calc(-1 * var(--gut)); }   /* js/works.js sets the real height */
+.wg__sticky { position: absolute; inset: 0; overflow: hidden; }
 .wg__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: none; touch-action: pan-y; user-select: none; }
 .wg.is-drag .wl__cursor, .is-drag ~ .wl__cursor { transform: translate(-50%, -50%) scale(0.85); }
 /* the name over the middle panel, its type just inside the panel's top, the count under it
@@ -266,6 +266,11 @@
 }
 .wg__type { top: calc(var(--pt, 30vh) + clamp(14px, 1.6vw, 30px)); font-size: clamp(13px, 1.1vw, 20px); letter-spacing: 0.02em; text-transform: uppercase; color: var(--mute); }
 .wg__num { top: calc(var(--pb, 80vh) + clamp(12px, 1.2vw, 22px)); font-size: clamp(14px, 1.1vw, 20px); letter-spacing: 0.02em; }
+@media (max-width: 860px) {
+  .wg__name { font-size: clamp(30px, 9.5vw, 56px); }
+  .wg__type { font-size: 11px; top: calc(var(--pt, 30vh) + 10px); }
+  .wg__num { font-size: 13px; }
+}
 /* the plain list: hidden behind the strip on desktop, the main view on phones and without WebGL */
 .wg__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wg__item img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #0d0b0b; }
@@ -273,9 +278,9 @@
 .wg__t { font-size: clamp(28px, 7vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .wg__m { font-size: 11px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
 @media (max-width: 860px) {
-  .wg { height: auto; }
-  .wg__sticky { display: none; }
-  .wg__list { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: grid; gap: var(--s5); }
+  html:not(.has-gl) .wg { height: auto; }
+  html:not(.has-gl) .wg__sticky { display: none; }
+  html:not(.has-gl) .wg__list { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; display: grid; gap: var(--s5); }
 }
 .no-gl .wg { height: auto; }
 .no-gl .wg__sticky { display: none; }
