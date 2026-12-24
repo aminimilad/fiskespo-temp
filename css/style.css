@@ -510,6 +510,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 .loader__val { display: flex; flex-shrink: 0; height: 0.875em; }
 .loader__val > span { display: inline-block; transform: translate3d(0, 0, 0); }
+.loader__val.flip { display: flex; transform: none; }   /* the counter's .flip rolls, it does not mirror like the logo's */
 .loader__val.flip > span { transition: transform 1.25s var(--curve); transform: translate3d(0, -100%, 0); }
 .loader__val.flip > span:nth-child(3) { transition-delay: 0.09s; }
 .loader__val.flip.max-top > span:nth-child(3) { transition-delay: 0.11s; }
