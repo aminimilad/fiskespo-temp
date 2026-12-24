@@ -25,31 +25,37 @@
   // Everything in screen pixels from the centre, y up. The bend: away from the middle each column is
   // stretched vertically about the panels' centre line, more and more towards the edges (uA: where it
   // starts, uK: how strong).
+  // The bend is worked out per pixel (in the fragment shader), not per vertex: stretching triangles
+  // unevenly made the side panels zigzag along their diagonals. Each panel draws a box tall enough to
+  // hold its bent shape; every pixel undoes the bend to find where it lands on the flat panel.
   const VS = `
     attribute vec2 aPos;
     uniform vec2 uRes;
     uniform vec2 uC;          // centre of the panel
-    uniform vec2 uS;          // its size
-    uniform float uA, uK;
-    varying vec2 vUv;
-    varying float vNx;
-    float bend(float nx) { float e = max(abs(nx) - uA, 0.0); return 1.0 + uK * e * e; }
+    uniform vec2 uS;          // its size, flat
+    uniform float uMaxB;      // the most it is stretched anywhere across it
+    varying vec2 vP;
     void main() {
-      vec2 p = uC + (aPos - 0.5) * uS;
-      float nx = p.x / (uRes.x * 0.5);
-      float y = (p.y - uC.y) * bend(nx) + uC.y;
-      vUv = aPos;
-      vNx = nx;
-      gl_Position = vec4(nx, y / (uRes.y * 0.5), 0.0, 1.0);
+      vec2 p = uC + (aPos - 0.5) * vec2(uS.x, uS.y * uMaxB);
+      vP = p;
+      gl_Position = vec4(p / (uRes * 0.5), 0.0, 1.0);
     }`;
   const FS = `
     precision highp float;
     uniform sampler2D uTex;
-    uniform float uImgA, uBoxA, uFocus, uReady, uVel, uAlpha, uA;
+    uniform vec2 uRes, uC, uS;
+    uniform float uImgA, uBoxA, uFocus, uReady, uVel, uAlpha, uA, uK;
     uniform vec3 uCard;
-    varying vec2 vUv;
-    varying float vNx;
+    varying vec2 vP;
     void main() {
+      float nx = vP.x / (uRes.x * 0.5);
+      float e = max(abs(nx) - uA, 0.0);
+      float b = 1.0 + uK * e * e;
+      vec2 vUv = vec2((vP.x - uC.x) / uS.x, (vP.y - uC.y) / (uS.y * b)) + 0.5;
+      // soft edges, about a pixel wide
+      float ex = (0.5 - abs(vUv.x - 0.5)) * uS.x, ey = (0.5 - abs(vUv.y - 0.5)) * uS.y * b;
+      float edgeA = clamp(min(ex, ey) + 0.5, 0.0, 1.0);
+      if (edgeA <= 0.0) discard;
       // in focus the screenshot sits inside a coloured card; out of focus it fills the panel
       vec2 pad = vec2(0.157, 0.124) * uFocus;
       vec2 r = (vUv - pad) / (1.0 - 2.0 * pad);
@@ -60,12 +66,12 @@
         if (uImgA > boxA) uv.x *= boxA / uImgA; else uv.y *= uImgA / boxA;
         uv += 0.5;
         // colour fringes grow towards the edges of the screen, and a little with speed
-        float edge = smoothstep(uA - 0.1, 1.0, abs(vNx));
-        float s = edge * 0.014 * sign(vNx) + clamp(uVel * 0.0005, -0.006, 0.006);
+        float edge = smoothstep(uA - 0.1, 1.0, abs(nx));
+        float s = edge * 0.014 * sign(nx) + clamp(uVel * 0.0005, -0.006, 0.006);
         vec3 img = vec3(texture2D(uTex, uv + vec2(s, 0.0)).r, texture2D(uTex, uv).g, texture2D(uTex, uv - vec2(s, 0.0)).b);
         c = mix(vec3(0.05, 0.045, 0.045), img, uReady);
       }
-      gl_FragColor = vec4(c, uAlpha);
+      gl_FragColor = vec4(c, uAlpha * edgeA);
     }`;
 
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -76,14 +82,14 @@
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
     const u = {};
-    ['uRes', 'uC', 'uS', 'uA', 'uK', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uAlpha', 'uCard']
+    ['uRes', 'uC', 'uS', 'uMaxB', 'uA', 'uK', 'uTex', 'uImgA', 'uBoxA', 'uFocus', 'uReady', 'uVel', 'uAlpha', 'uCard']
       .forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
     return { p, u, a: gl.getAttribLocation(p, 'aPos') };
   })();
   if (!P) { noGl(); return; }
 
-  // a finely divided quad, so the bend stays smooth
-  const GX = 48, GY = 2, verts = [], idx = [];
+  // one quad per panel (the bend happens per pixel)
+  const GX = 1, GY = 1, verts = [], idx = [];
   for (let y = 0; y <= GY; y++) for (let x = 0; x <= GX; x++) verts.push(x / GX, y / GY);
   for (let y = 0; y < GY; y++) for (let x = 0; x < GX; x++) {
     const i = y * (GX + 1) + x;
@@ -293,6 +299,7 @@
       c.focus += ((o.i === mid ? 1 : 0) - c.focus) * 0.09;
       if (c.loaded) c.ready = Math.min(1, c.ready + 0.05);
       gl.uniform2f(u.uC, o.x, yc);
+      gl.uniform1f(u.uMaxB, Math.max(bend((o.x - cw / 2) / (W / 2), k), bend((o.x + cw / 2) / (W / 2), k)) + 0.01);
       gl.uniform1f(u.uFocus, c.focus);
       gl.uniform1f(u.uImgA, c.aspect);
       gl.uniform1f(u.uReady, c.ready);
