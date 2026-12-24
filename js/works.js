@@ -268,12 +268,23 @@
 
   const mod = (n, m) => ((n % m) + m) % m;
 
+  // landing on the section with a jump (Back from a project, the Work link, a reload at #work) skips the
+  // scroll that drives the film, so it would stop halfway; then it plays the rest through by itself
+  let lastTop = null, auto = -1, lastT0 = performance.now();
+  const AUTO_S = 2.6;                                          // seconds for a whole film
+
   function frame() {
     requestAnimationFrame(frame);
+    const now = performance.now(), dt = Math.min(0.1, (now - lastT0) / 1000);
+    lastT0 = now;
     if (!desktop.matches) return;
     const r = sec.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;           // off screen: nothing to draw
-    film = reduce ? 1 : film + (scrollFilm() - film) * 0.07;
+    if (r.bottom < 0 || r.top > innerHeight) { auto = -1; lastTop = r.top; return; }   // off screen: nothing to draw
+    const jumped = lastTop === null || Math.abs(r.top - lastTop) > innerHeight * 0.5;
+    if (jumped && auto < 0 && r.top <= innerHeight * 0.05 && r.bottom >= innerHeight * 0.95) auto = film;
+    lastTop = r.top;
+    if (auto >= 0) auto = Math.min(1, auto + dt / AUTO_S);
+    film = reduce ? 1 : film + (Math.max(scrollFilm(), auto) - film) * 0.07;
     if (Math.abs(1 - film) < 0.002) film = 1;
 
     // left alone for a while, it moves on to the next project by itself (not while someone hovers a cover)
