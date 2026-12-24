@@ -61,6 +61,8 @@
           n.before(w); out.push(w);
         });
         n.remove();
+      } else if (n.nodeType === 1) {
+        out.push(...splitWords(n));                   // a wrapper (e.g. a line block): split what is inside
       }
     });
     return out;

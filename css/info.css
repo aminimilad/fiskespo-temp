@@ -17,11 +17,11 @@
 .in-p--intro { width: 100vw; display: grid; grid-template-columns: 1fr 1fr; }
 .in-intro {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto;
-  padding: var(--gut) var(--gut) var(--gut) calc(var(--gut) * 0.6);
+  padding: calc(var(--gut) * 0.55) var(--gut) var(--gut) calc(var(--gut) * 0.45);
 }
 .in-intro__title {
   grid-column: 1 / -1; font-weight: 500; line-height: 0.8; letter-spacing: -0.065em;
-  font-size: clamp(120px, 18.5vw, 400px); margin-left: -0.05em;
+  font-size: clamp(120px, 18.5vw, 400px); margin-left: -0.05em; margin-top: -0.02em;
 }
 .in-mask { display: block; overflow: hidden; padding: 0.04em 0 0.06em; }
 .in-mask > span { display: block; }
@@ -62,7 +62,7 @@
 
 /* 4. the statement over the silhouette */
 .in-p--over { width: 100vw; overflow: hidden; }
-.in-over__img { position: absolute; left: var(--gut); top: 17vh; bottom: 0; width: 42vw; overflow: hidden; }
+.in-over__img { position: absolute; left: 0; top: 14vh; bottom: 0; width: 41vw; overflow: hidden; }
 .in-over__img img { width: 100%; height: 110%; object-fit: cover; object-position: 50% 20%; display: block; }
 /* the grey picture takes the warm light of the reference: a red and orange wash over it */
 .in-over__img::after {
@@ -70,9 +70,12 @@
   background: linear-gradient(115deg, #f0c3a8 0%, #cf6a3e 45%, #8f2a12 100%);
 }
 .in-over__text {
-  position: absolute; left: 4vw; right: 3vw; top: 11vh; z-index: 1;
-  font-weight: 500; font-size: clamp(48px, 5.9vw, 124px); line-height: 1.06; letter-spacing: -0.045em; color: #fff;
+  position: absolute; left: 1.2vw; right: 3vw; top: 5vh; z-index: 1;
+  font-weight: 400; font-size: clamp(44px, 5.5vw, 118px); line-height: 1.1; letter-spacing: -0.025em; color: #fff;
 }
+/* the first two lines run full width, the rest starts a third of the way in (art-yakushev) */
+.in-over__a, .in-over__b { display: block; }
+.in-over__b { margin-left: 33.5vw; }
 .in-over__text em { font-size: 1.05em; letter-spacing: -0.02em; }
 .in-over__process {
   position: absolute; left: 37vw; right: 6vw; bottom: 6vh; z-index: 1;
@@ -95,5 +98,6 @@
   .in-p--over { min-height: 150vw; padding: var(--s6) var(--gut) var(--s7); }
   .in-over__img { left: var(--gut); right: var(--gut); top: 32vw; bottom: auto; width: auto; height: 110vw; }
   .in-over__text { position: relative; left: 0; right: 0; top: 0; font-size: 11vw; }
+  .in-over__b { margin-left: 18vw; }
   .in-over__process { position: relative; left: 0; right: 0; bottom: 0; margin-top: 75vw; grid-template-columns: 1fr; row-gap: var(--s2); font-size: 20px; }
 }
