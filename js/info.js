@@ -180,7 +180,6 @@
     // the portrait and the silhouette drift a little inside their frames
     gsap.to('.in-intro__photo img', { xPercent: 8, ease: 'none', scrollTrigger: { trigger: '.in-p--intro', containerAnimation: row, start: 'left left', end: 'right left', scrub: true } });
     gsap.fromTo('.in-over__img img', { xPercent: -6, scale: 1.1 }, { xPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.in-p--over', containerAnimation: row, start: 'left right', end: 'left left', scrub: true } });
-    gsap.fromTo('.in-room', { clipPath: 'inset(18% 18% 18% 18%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.in-p--room', containerAnimation: row, start: 'left right', end: 'left 40%', scrub: true } });
   });
 
   mm.add('(max-width: 860px)', () => {

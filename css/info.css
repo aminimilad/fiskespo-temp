@@ -71,7 +71,8 @@
 }
 .in-over__text {
   position: absolute; left: 1.2vw; right: 3vw; top: 5vh; z-index: 1;
-  font-weight: 400; font-size: clamp(44px, 5.5vw, 118px); line-height: 1.1; letter-spacing: -0.025em; color: #fff;
+  font-weight: 400; font-size: clamp(40px, 4.95vw, 108px); line-height: 1.1; letter-spacing: -0.02em; color: #fff;
+  white-space: nowrap;                                /* the lines break where the text says, nowhere else */
 }
 /* one running text: the first two lines go full width, from the third on it flows a third of the way in.
    Two empty floats shape it: a zero-width one two lines tall, then a wide one under it. */
@@ -101,5 +102,7 @@
   .in-over__img { left: var(--gut); right: var(--gut); top: 32vw; bottom: auto; width: auto; height: 110vw; }
   .in-over__text { position: relative; left: 0; right: 0; top: 0; font-size: 11vw; }
   .in-over__f2 { width: 18vw; }
+  .in-over__text { white-space: normal; }
+  .in-over__text br { display: none; }
   .in-over__process { position: relative; left: 0; right: 0; bottom: 0; margin-top: 75vw; grid-template-columns: 1fr; row-gap: var(--s2); font-size: 20px; }
 }
