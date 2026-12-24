@@ -390,7 +390,7 @@
     ScrollTrigger.create({ trigger: li, start: 'top 62%', end: 'bottom 38%', toggleClass: 'is-on' });
   });
   // parallax (art-yakushev): the skills section slides up over the work section, which drifts back
-  // and dims behind it; inside, the title rises slower than the page and the photo moves in its frame
+  // and dims behind it; inside, the title rises slower than the page
   gsap.to('.work', {
     y: () => innerHeight * 0.4, autoAlpha: 0.2, ease: 'none',
     scrollTrigger: { trigger: '.skills', start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true },
@@ -398,14 +398,6 @@
   gsap.fromTo('.skills__intro', { yPercent: 35 }, {
     yPercent: -15, ease: 'none',
     scrollTrigger: { trigger: '.skills', start: 'top bottom', end: 'top -40%', scrub: true },
-  });
-  gsap.fromTo('.skills__card img:first-child', { yPercent: -10, scale: 1.22 }, {
-    yPercent: 10, scale: 1.22, ease: 'none',
-    scrollTrigger: { trigger: '.skills__body', start: 'top bottom', end: 'bottom top', scrub: true },
-  });
-  gsap.fromTo('.skills__paint', { rotate: -12, scale: 1.1 }, {
-    rotate: 14, scale: 1.45, ease: 'none',
-    scrollTrigger: { trigger: '.skills__body', start: 'top bottom', end: 'bottom top', scrub: true },
   });
 
   /* ---------- FOOTER ---------- */
