@@ -8,14 +8,14 @@
   <meta name="theme-color" content="#060404">
   <link rel="stylesheet" href="../css/style.css?v=23">
   <link rel="stylesheet" href="../css/case.css?v=16">
-  <link rel="stylesheet" href="../css/info.css?v=1">
+  <link rel="stylesheet" href="../css/info.css?v=2">
   <script>
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     // came here through a link on the site: start under the veil and fade in (art-yakushev)
     try { if (sessionStorage.getItem('ms-nav')) document.documentElement.classList.add('is-arriving'); } catch (e) {}
   </script>
 </head>
-<body class="page-info">
+<body class="page-info" id="top">
   <nav class="topnav is-on" aria-label="Main">
     <a class="logo" href="../" aria-label="Studio Milad"><svg viewBox="-17 -728 1397 744" aria-hidden="true"><path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16ZM1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></svg></a>
     <span class="topnav__links"><a href="../#work">Work</a><a href="./" aria-current="page">Info</a><a href="#contact">Contact</a></span>
@@ -25,95 +25,111 @@
     <a href="../">Home</a><a href="../#work">Work</a><a href="./">Info</a><a href="#contact">Contact</a>
   </nav>
 
+  <!-- Desktop: everything up to the silhouette scrolls sideways (the page pins and the row moves left),
+       then the page goes on downwards into the footer. Phones: the panels one under the other. -->
   <main class="in">
-    <!-- INTRO: label on the left, the clock, a line about me and how to reach me on the right -->
-    <section class="in-intro">
-      <h1 class="in-intro__title"><span class="in-mask"><span>Info</span></span></h1>
-      <div class="in-intro__row">
-        <p class="in-label">(Info)</p>
-        <div class="in-intro__copy">
-          <p class="in-intro__time">Malmö <time class="in-clock">--:--</time></p>
-          <p>Milad Amini, a designer who codes. Art direction, UX and native iOS for brands and products that want to move forward.</p>
-          <p class="in-intro__mail"><span>For inquiries:</span> <a class="link-line" href="mailto:hello@milad.studio">hello@milad.studio</a></p>
-        </div>
-      </div>
-    </section>
+    <div class="in-h">
+      <div class="in-h__track">
 
-    <!-- the portrait, full width, moving slower than the page -->
-    <figure class="in-photo" data-parallax>
-      <img src="../assets/img/portrait-red.webp" alt="Milad Amini in red light" width="1254" height="1254">
-    </figure>
+        <!-- 1. Info on the left, the portrait filling the right half -->
+        <section class="in-p in-p--intro">
+          <div class="in-intro">
+            <h1 class="in-intro__title"><span class="in-mask"><span>Info</span></span></h1>
+            <p class="in-intro__bio">Milad is a designer who codes,<br> based in Malmö, Sweden.</p>
+            <p class="in-intro__time">Malmö <time class="in-clock">--:--</time></p>
+            <p class="in-intro__mail"><span>For inquiries:</span><a href="mailto:hello@milad.studio">hello@milad.studio</a></p>
+          </div>
+          <figure class="in-intro__photo">
+            <img src="../assets/img/portrait-red.webp" alt="Milad Amini in red light" width="1254" height="1254">
+            <figcaption>©2026 All Rights Reserved</figcaption>
+          </figure>
+        </section>
 
-    <section class="in-state">
-      <h2 class="in-big" data-reveal>For more than six years I've helped brands and products look <em>sharp</em>, feel effortless and work beautifully, from the first sketch to the App Store.</h2>
-    </section>
+        <!-- 2. Value and approach: the words light up as the row moves -->
+        <section class="in-p in-p--pair">
+          <p class="in-pair"><span class="in-label">(Value)</span><span data-reveal>Good design is how a company earns trust before it says a word. It makes a product <em>easier to use,</em> a brand easier to remember and an idea easier to believe in.</span></p>
+          <p class="in-pair"><span class="in-label">(Approach)</span><span data-reveal>I value quality over quantity. Because I both design and build, I stay close to every detail, from the first user interview to <em>pixel-perfect</em> SwiftUI and the motion that brings it to life.</span></p>
+        </section>
 
-    <!-- VALUE / APPROACH -->
-    <section class="in-pair">
-      <div class="in-pair__item">
-        <p class="in-label">(Value)</p>
-        <div>
-          <h3 class="in-mid" data-reveal>I believe <em>clarity</em> is always worth more than decoration: Swiss structure, bold type, honest colour and motion with a reason to move.</h3>
-          <p class="in-small">My goal is to give companies a product and a visual voice that people understand at a glance, enjoy using every day and remember long after the first tap.</p>
-        </div>
-      </div>
-      <div class="in-pair__item">
-        <p class="in-label">(Approach)</p>
-        <div>
-          <h3 class="in-mid" data-reveal>Because I both design and build, nothing gets lost between the <em>moodboard</em> and the product that ships.</h3>
-          <p class="in-small">I take work from user interviews and wireframes to pixel-perfect SwiftUI, React and GSAP, so the details survive all the way to launch, on the web and in the App Store.</p>
-        </div>
-      </div>
-    </section>
+        <!-- 3. a small room where my projects play one after another -->
+        <section class="in-p in-p--room">
+          <div class="in-room">
+            <img src="../assets/img/work/folierakoket/01-hero.webp" alt="" class="is-on" loading="eager">
+            <img src="../assets/img/work/stepwell/01-home.webp" alt="" loading="eager">
+            <img src="../assets/img/work/argent/01-home.webp?v=2" alt="" loading="lazy">
+            <img src="../assets/img/work/lull/01-home.webp?v=2" alt="" loading="lazy">
+            <img src="../assets/img/work/vespers/01-collection.webp" alt="" loading="lazy">
+            <img src="../assets/img/work/marlow/01-home.webp" alt="" loading="lazy">
+          </div>
+          <p class="in-room__text">My goal is to help companies and brands reach their full potential and leave their mark in a fast-moving world.</p>
+        </section>
 
-    <!-- the big statement over my silhouette: the picture stays, the lines come out of a blur as you scroll -->
-    <section class="in-over">
-      <div class="in-over__pin">
-        <figure class="in-over__img"><img src="../assets/img/ghost-silhouette.webp" alt="" width="800" height="1022"></figure>
-        <p class="in-over__text" data-scrub>I believe that a <em>successful</em> project always starts with open conversations, a clear and well-organised design process and a designer who stays with the work until it <em>ships</em>.</p>
-      </div>
-    </section>
+        <!-- 4. the statement over my silhouette, and how I work -->
+        <section class="in-p in-p--over">
+          <figure class="in-over__img"><img src="../assets/img/ghost-silhouette.webp" alt="" width="800" height="1022"></figure>
+          <p class="in-over__text" data-reveal="blur">I believe that a <em>successful</em> project always starts with open conversations, a clear design process and a designer who stays with the work until it <em>ships.</em></p>
+          <div class="in-over__process">
+            <p class="in-label">(Process)</p>
+            <p>I work closely with my clients from the first call. We set the goal together, then I research, sketch, design, prototype and build in short rounds, with something real to look at every week.</p>
+          </div>
+        </section>
 
-    <!-- PROCESS -->
-    <section class="in-process">
-      <p class="in-label">(Process)</p>
-      <div>
-        <p class="in-mid in-mid--s" data-reveal>I work closely with my clients from the first call. We set the goal together, then I research, sketch, design, prototype and build in short rounds, with something real to look at every week.</p>
-        <a class="link-line" href="../#work">See selected work</a>
       </div>
-    </section>
-
-    <!-- SELECTED WORK -->
-    <section class="in-list">
-      <div class="in-list__head">
-        <h2 class="in-list__title">Selected<br><em>work</em></h2>
-        <p class="in-label">All (6)</p>
-      </div>
-      <ol class="in-list__rows">
-          <li><a class="in-list__row" href="../work/folierakoket/"><span class="in-list__n">01</span><span class="in-list__name">Foliera Köket</span><span class="in-list__type">Kitchens, client</span><span class="in-list__date">11 2026</span></a></li>
-          <li><a class="in-list__row" href="../work/stepwell/"><span class="in-list__n">02</span><span class="in-list__name">Stepwell</span><span class="in-list__type">Architecture, concept</span><span class="in-list__date">11 2026</span></a></li>
-          <li><a class="in-list__row" href="../work/argent/"><span class="in-list__n">03</span><span class="in-list__name">Argent</span><span class="in-list__type">Gallery, concept</span><span class="in-list__date">12 2026</span></a></li>
-          <li><a class="in-list__row" href="../work/lull/"><span class="in-list__n">04</span><span class="in-list__name">Lull</span><span class="in-list__type">Lighting, concept</span><span class="in-list__date">12 2026</span></a></li>
-          <li><a class="in-list__row" href="../work/vespers/"><span class="in-list__n">05</span><span class="in-list__name">Vespers</span><span class="in-list__type">Perfume, concept</span><span class="in-list__date">12 2026</span></a></li>
-          <li><a class="in-list__row" href="../work/marlow/"><span class="in-list__n">06</span><span class="in-list__name">Marlow</span><span class="in-list__type">Interiors, concept</span><span class="in-list__date">12 2026</span></a></li>
-      </ol>
-    </section>
+    </div>
   </main>
 
-  <!-- FOOTER -->
-  <footer class="in-foot" id="contact">
-    <div class="in-foot__grid">
-      <dl class="in-foot__info">
-        <div><dt><em>Email</em></dt><dd><a href="mailto:hello@milad.studio">hello@milad.studio</a></dd></div>
-        <div><dt><em>Social</em></dt><dd><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">GitHub</a></dd></div>
-      </dl>
-      <nav class="in-foot__nav" aria-label="Footer"><a href="../">Home</a><a href="../#work">Work</a><a href="./">Info</a></nav>
+  <!-- FOOTER (art-yakushev style): a dancing colour field sits behind everything,
+       showing through the SM–26 mark, then the closing screen repeats the hero -->
+  <footer class="foot" id="contact">
+    <div class="foot__bg" aria-hidden="true">
+      <canvas class="foot__gl"></canvas>
+      <!-- now and then one of these drifts through the field, blurred -->
+      <div class="foot__ghost"><img src="../assets/img/ghost-red.webp" alt="" width="800" height="800" loading="lazy"></div>
+      <div class="foot__ghost foot__ghost--sil"><img src="../assets/img/ghost-silhouette.webp" alt="" width="800" height="1022" loading="lazy"></div>
     </div>
-    <p class="in-foot__big"><span>Designer who codes.</span><span><em>Based in Malmö.</em></span></p>
-    <div class="in-foot__bar">
-      <span>Malmö <time class="in-clock">--:--</time></span>
-      <span>©2026 All Rights Reserved</span>
-      <a href="#" class="in-top">Back to top ↑</a>
+
+    <div class="foot__panel">
+      <!-- black cover with the mark cut out (multiply), so the colour field shows through the letters -->
+      <div class="foot__cover" aria-hidden="true">
+        <!-- SM–26 as holes in a black sheet: the colour field shows through the letters -->
+        <svg class="foot__mark" viewBox="-17 -728 1604 1604" aria-hidden="true"><path fill-rule="evenodd" d="M-30000 -30000H30000V30000H-30000ZM260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16ZM1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343ZM492 535L492 622L37 622L37 535L492 535ZM652 767L652 767L1024 767L1024 860L532 860L535 815Q539 742 568 675L568 675Q601 598 704 545L704 545L785 500Q849 466 877 431Q905 395 905 344L905 344Q905 289 871 257Q836 225 775 225L775 225Q638 225 638 368L638 368L533 368Q532 256 596 194Q660 132 778 132L778 132Q886 132 950 190L950 190Q1015 249 1015 340L1015 340Q1015 415 973 472Q931 529 841 577L841 577L770 617Q709 651 683 684Q656 717 652 767ZM1344 394L1344 394Q1457 394 1522 462L1522 462Q1587 532 1587 633L1587 633Q1587 741 1517 808L1517 808Q1446 876 1333 876L1333 876Q1238 876 1171 826L1171 826Q1062 741 1062 510L1062 510Q1062 331 1133 232Q1203 132 1335 132L1335 132Q1434 132 1498 184Q1562 235 1577 327L1577 327L1474 327Q1464 275 1428 248Q1392 220 1336 220L1336 220Q1171 220 1165 489L1165 489Q1194 445 1242 420Q1290 394 1344 394ZM1227 743L1227 743Q1267 785 1333 785L1333 785Q1398 785 1439 743L1439 743Q1480 700 1480 634Q1480 568 1439 524L1439 524Q1398 482 1333 482L1333 482Q1267 482 1227 524L1227 524Q1185 566 1185 634L1185 634Q1185 701 1227 743Z"/></svg>
+      </div>
+
+      <div class="foot__content">
+        <dl class="foot__info">
+          <div><dt><em>Email</em></dt><dd><a href="#">hello@milad.studio</a></dd></div>
+          <div class="foot__gap"><dt><em>Social</em></dt><dd><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">GitHub</a></dd></div>
+        </dl>
+        <nav class="foot__nav" aria-label="Footer">
+          <a href="../#work">Work</a><a href="./">Info</a><a href="#contact">Contact</a>
+        </nav>
+        <p class="foot__copy">©2026 All Rights Reserved</p>
+        <div class="foot__markspace" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- closing screen: a copy of the hero -->
+    <div class="foot__end">
+      <div class="hero__head foot__head">
+        <div class="hh"><span class="tl"><span class="tl__in"><a class="logo" href="#top" aria-label="Studio Milad"><svg viewBox="-17 -728 1397 744" aria-hidden="true"><path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16ZM1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></svg></a></span></span></div>
+        <nav class="hh hh--nav" aria-label="Closing">
+          <a href="../#work">Work</a><a href="./">Info</a><a href="#contact">Contact</a>
+        </nav>
+      </div>
+
+      <p class="foot__name name" aria-label="Studio Milad">
+        <span class="name__line" data-chars>Studio</span>
+        <span class="name__line" data-chars><em>Milad</em></span>
+      </p>
+
+      <i class="rule" aria-hidden="true"></i>
+      <div class="hero__bar foot__bar">
+        <span class="hero__time"><span class="shuf">Malmö</span> <time class="clock">--:--</time></span>
+        <nav class="hero__social" aria-label="Social">
+          <a href="#"><span class="shuf">LinkedIn</span></a>
+        </nav>
+        <a class="hero__down" href="#top"><span class="shuf">Back to top</span> ↑</a>
+      </div>
     </div>
   </footer>
 
@@ -121,7 +137,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="../js/gradient.js?v=20"></script>
   <script src="../js/transition.js?v=1"></script>
-  <script src="../js/info.js?v=1"></script>
+  <script src="../js/info.js?v=2"></script>
 </body>
 </html>

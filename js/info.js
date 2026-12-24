@@ -1,25 +1,25 @@
-/* INFO page: smooth scroll, the clock, the phone menu, and the scroll animations:
-   - the title rises out of its mask on arrival
-   - the portrait moves slower than the page
-   - [data-reveal] statements come out of a blur word by word as they scroll into view
-   - [data-scrub] (the statement over the silhouette): the picture stays pinned while the words clear one
-     after another and the text drifts up over it */
+/* INFO page (art-yakushev /info).
+   Desktop: the page pins and the row of panels moves sideways as you scroll (Info + portrait, value and
+   approach, the small room, the statement over the silhouette); after that it scrolls down into the
+   footer, which is the front page's footer with the same animations. Phones: plain vertical scroll. */
 (() => {
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const PHI = 1.618;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = matchMedia('(max-width: 860px)').matches;
 
   /* rolling links, as on the other pages */
-  $$('.topnav__links a').forEach((a) => {
+  $$('.topnav__links a, .foot__info dd a, .foot__nav a, .foot__head .hh--nav a').forEach((a) => {
     const t = a.textContent;
     a.innerHTML = `<span class="roll"><span data-t="${t}">${t}</span></span>`;
   });
 
-  /* clock: Malmö time */
+  /* Malmö clock */
   const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm' });
-  const tick = () => $$('.in-clock').forEach((c) => { c.textContent = fmt.format(new Date()); });
-  tick(); setInterval(tick, 10000);
+  const tick = () => { const t = fmt.format(new Date()); $$('.in-clock, .clock').forEach((c) => { c.textContent = t; }); };
+  tick(); setInterval(tick, 5000);
 
   /* phone menu */
   const burger = $('.burger');
@@ -28,7 +28,17 @@
   $('.menu').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
-  /* words: wrap every word (an <em> counts as one) in a span, keeping the spaces between them */
+  /* the small room: my projects, one after another */
+  const slides = $$('.in-room img');
+  let slide = 0;
+  if (slides.length > 1) setInterval(() => {
+    slides[slide].classList.remove('is-on');
+    slide = (slide + 1) % slides.length;
+    slides[slide].classList.add('is-on');
+  }, 2200);
+
+  /* ---------- splitting ---------- */
+  // words: every word (an <em> counts as one) in its own span, spaces kept between them
   function splitWords(el) {
     const out = [];
     [...el.childNodes].forEach((n) => {
@@ -41,17 +51,65 @@
           frag.appendChild(w); out.push(w);
         });
         n.replaceWith(frag);
-      } else {
-        const w = document.createElement('span'); w.className = 'w';
-        n.replaceWith(w); w.appendChild(n); out.push(w);
+      } else if (n.nodeType === 1 && n.tagName === 'EM') {
+        // split the words inside the italic too, each keeping the italic
+        n.textContent.split(/(\s+)/).forEach((part, i, all) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { n.before(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'w';
+          const em = document.createElement('em'); em.textContent = part; w.appendChild(em);
+          n.before(w); out.push(w);
+        });
+        n.remove();
       }
     });
     return out;
   }
+  // characters, for the footer (same as the front page: words never break)
+  function splitChars(el) {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span'); w.className = 'word';
+            for (const c of part) { const ch = document.createElement('span'); ch.className = 'char'; ch.textContent = c; w.appendChild(ch); }
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+  }
+  $$('.foot [data-chars], .foot .shuf').forEach(splitChars);
+  $$('.foot .name').forEach((n) => { const c = n.querySelector('.char'); c && c.classList.add('flip'); });
+
+  // STUDIO MILAD fills the width, as on the front page
+  function fitName(el) {
+    const box = el.parentElement, cs = getComputedStyle(box);
+    const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    el.style.fontSize = '100px'; el.style.width = 'max-content';
+    const w = el.getBoundingClientRect().width;
+    el.style.width = ''; el.style.fontSize = (100 * avail * 0.995) / w + 'px';
+  }
+  const fitAll = () => $$('.foot .name').forEach(fitName);
+  fitAll();
+  addEventListener('resize', fitAll);
 
   const arrive = () => { window.pageArrive && window.pageArrive(); };
-  if (reduce || !window.gsap || !window.ScrollTrigger) { arrive(); return; }
+  if (!window.gsap || !window.ScrollTrigger) { $$('.shuf .char').forEach((c) => (c.style.opacity = 1)); arrive(); return; }
   gsap.registerPlugin(ScrollTrigger);
+  $$('.name .char.flip').forEach((c) => gsap.set(c, { scaleX: -1 }));
+
+  /* footer colour field */
+  const footG = window.createDance && window.createDance($('.foot__gl'), { scale: 0.22 });
+  const t0 = performance.now();
+  gsap.ticker.add(() => { footG && footG.render(reduce ? 0 : (performance.now() - t0) / 1000 * 1.8 + 12); });
+
+  if (reduce) { $$('.shuf .char').forEach((c) => (c.style.opacity = 1)); arrive(); return; }
 
   /* smooth scroll */
   let lenis = null;
@@ -66,45 +124,126 @@
     if (!a) return;
     e.preventDefault();
     const id = a.getAttribute('href');
-    const target = id === '#' ? 0 : $(id);
+    const target = id === '#' || id === '#top' ? 0 : $(id);
     if (target === null) return;
-    if (lenis) lenis.scrollTo(target, { duration: 1.6 }); else scrollTo({ top: target === 0 ? 0 : target.offsetTop, behavior: 'smooth' });
+    if (lenis) lenis.scrollTo(target, { duration: 1.8 });
+    else scrollTo({ top: target === 0 ? 0 : target.getBoundingClientRect().top + scrollY, behavior: 'smooth' });
   });
 
-  /* arrival: the title rises, the intro text follows */
-  const go = () => {
+  /* arrival: the title rises out of its mask, the small texts follow */
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    fitAll(); ScrollTrigger.refresh();
     arrive();
     gsap.from('.in-mask > span', { yPercent: 105, duration: 1.5, ease: 'expo.out', delay: 0.15 });
-    gsap.from('.in-intro__row > *', { autoAlpha: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.4 });
-  };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(go);
-
-  /* the portrait moves slower than the page */
-  gsap.fromTo('.in-photo img', { yPercent: -8 }, {
-    yPercent: 8, ease: 'none',
-    scrollTrigger: { trigger: '.in-photo', start: 'top bottom', end: 'bottom top', scrub: true },
+    gsap.from('.in-intro__bio, .in-intro__time, .in-intro__mail, .in-intro__photo figcaption', { autoAlpha: 0, y: 20, duration: 1.2, ease: 'expo.out', stagger: 0.07, delay: 0.45 });
+    gsap.from('.in-intro__photo img', { scale: 1.12, duration: 2, ease: 'expo.out' });
   });
 
-  /* statements: out of a blur, word by word, while they scroll into view */
-  $$('[data-reveal]').forEach((el) => {
-    const words = splitWords(el);
-    gsap.fromTo(words, { filter: 'blur(10px)', autoAlpha: 0.12, yPercent: 18 }, {
-      filter: 'blur(0px)', autoAlpha: 1, yPercent: 0, ease: 'none', stagger: 0.08,
-      scrollTrigger: { trigger: el, start: 'top 88%', end: 'bottom 55%', scrub: true },
+  /* ---------- the panels ---------- */
+  const reveals = $$('[data-reveal]').map((el) => ({ el, blur: el.dataset.reveal === 'blur', words: splitWords(el) }));
+  const track = $('.in-h__track');
+  const mm = gsap.matchMedia();
+
+  mm.add('(min-width: 861px)', () => {
+    const dist = () => track.scrollWidth - innerWidth;
+    // the row moves left while the page is pinned; the distance scrolled is the row's own extra width
+    const row = gsap.to(track, {
+      x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: '.in-h', start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
+    });
+    // value / approach: grey words turn white one by one as they come in from the right
+    reveals.filter((r) => !r.blur).forEach(({ el, words }) => {
+      gsap.fromTo(words, { opacity: 0.22 }, {
+        opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: el, containerAnimation: row, start: 'left 85%', end: 'right 45%', scrub: true },
+      });
+    });
+    // the statement: out of a blur, the process text after it
+    reveals.filter((r) => r.blur).forEach(({ el, words }) => {
+      gsap.fromTo(words, { opacity: 0, filter: 'blur(14px)' }, {
+        opacity: 1, filter: 'blur(0px)', ease: 'power1.out', stagger: 0.1,
+        scrollTrigger: { trigger: el.parentElement, containerAnimation: row, start: 'left 90%', end: 'left 5%', scrub: true },
+      });
+    });
+    gsap.fromTo('.in-over__process', { opacity: 0, filter: 'blur(10px)' }, {
+      opacity: 1, filter: 'blur(0px)', ease: 'none',
+      scrollTrigger: { trigger: '.in-p--over', containerAnimation: row, start: 'left 40%', end: 'left 0%', scrub: true },
+    });
+    // the portrait and the silhouette drift a little inside their frames
+    gsap.to('.in-intro__photo img', { xPercent: 8, ease: 'none', scrollTrigger: { trigger: '.in-p--intro', containerAnimation: row, start: 'left left', end: 'right left', scrub: true } });
+    gsap.fromTo('.in-over__img img', { xPercent: -6, scale: 1.1 }, { xPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.in-p--over', containerAnimation: row, start: 'left right', end: 'left left', scrub: true } });
+    gsap.fromTo('.in-room', { clipPath: 'inset(18% 18% 18% 18%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.in-p--room', containerAnimation: row, start: 'left right', end: 'left 40%', scrub: true } });
+  });
+
+  mm.add('(max-width: 860px)', () => {
+    reveals.forEach(({ el, words, blur }) => {
+      gsap.fromTo(words, { opacity: blur ? 0.08 : 0.22 }, {
+        opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 50%', scrub: true },
+      });
     });
   });
 
-  /* the statement over the silhouette */
-  const over = $('.in-over');
-  const words = splitWords($('[data-scrub]'));
-  const tl = gsap.timeline({ scrollTrigger: { trigger: over, start: 'top top', end: 'bottom bottom', scrub: true } });
-  tl.fromTo('.in-over__text', { y: () => innerHeight * 0.32 }, { y: () => -innerHeight * 0.08, ease: 'none', duration: 1 }, 0)
-    .fromTo(words, { filter: 'blur(18px)', autoAlpha: 0, x: 30 }, { filter: 'blur(0px)', autoAlpha: 1, x: 0, ease: 'power1.out', stagger: 0.035, duration: 0.25 }, 0.02)
-    .fromTo('.in-over__img img', { scale: 1.15, yPercent: -8 }, { scale: 1, yPercent: 0, ease: 'none', duration: 1 }, 0);
+  /* ---------- the footer, as on the front page ---------- */
+  const ghosts = $$('.foot__ghost');
+  let ghostN = 0;
+  function ghost(delay) {
+    gsap.delayedCall(delay, () => {
+      const first = ghostN === 0;
+      const g = ghosts[ghostN++ % ghosts.length];
+      gsap.timeline({ onComplete: () => ghost(gsap.utils.random(0.8, 1.8)) })
+        .fromTo(g, { autoAlpha: 0, scale: 1.14, xPercent: gsap.utils.random(-5, 5) },
+          { autoAlpha: g.classList.contains('foot__ghost--sil') ? 0.5 : 0.9, scale: 1.04, xPercent: 0, duration: 1.2, ease: 'sine.out' })
+        .to(g, { autoAlpha: 0, scale: 1, duration: 1.2, ease: 'sine.in' }, first ? '+=3' : '+=1.2');
+    });
+  }
+  if (ghosts.length) ScrollTrigger.create({ trigger: '.foot', start: 'top 85%', once: true, onEnter: () => ghost(0) });
 
-  /* the list rows slide in */
-  gsap.from('.in-list__rows li', {
-    autoAlpha: 0, y: 30, duration: 1, ease: 'expo.out', stagger: 0.07,
-    scrollTrigger: { trigger: '.in-list__rows', start: 'top 85%' },
+  gsap.from('.foot__info > div, .foot__nav, .foot__copy', {
+    y: 24, autoAlpha: 0, filter: 'blur(8px)', duration: 1.2, ease: 'expo.out', stagger: 0.08,
+    scrollTrigger: { trigger: '.foot__content', start: 'top 85%' },
+  });
+
+  function shuffleIn(el, speed = 1, shuffleFor = 0.4) {
+    const cs = $$('.char', el);
+    const orig = cs.map((c) => c.textContent);
+    let iv = null;
+    const putBack = () => { clearInterval(iv); iv = null; cs.forEach((c, i) => (c.textContent = orig[i])); };
+    const tl = gsap.timeline({ onComplete: putBack });
+    tl.call(() => {
+      putBack();
+      iv = setInterval(() => {
+        const s = orig.slice();
+        for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+        cs.forEach((c, i) => (c.textContent = s[i]));
+      }, 100);
+    }, null, 0);
+    cs.forEach((c, i) => tl.call(() => (c.style.opacity = '1'), null, i * 0.04 * speed));
+    tl.call(putBack, null, Math.max(shuffleFor, cs.length * 0.04 * speed));
+    tl.to({}, { duration: 0.3 });
+    return tl;
+  }
+  const end = gsap.timeline({ paused: true });
+  end
+    .from(phone ? $$('.foot__name .word') : $$('.foot__name .char'), phone
+      ? { yPercent: 150, duration: 1.8, delay: 0.2, ease: 'expo.inOut', stagger: { each: 0.12 } }
+      : { yPercent: 150, duration: 1.5, ease: 'expo.inOut', stagger: { from: 'center', each: 0.03 } }, 0)
+    .fromTo('.foot__end .rule', { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: 'expo.inOut', immediateRender: true }, 1.3)
+    .from('.foot__head .tl__in', { yPercent: 110, autoAlpha: 0, rotate: 6, transformOrigin: '0% 100%', filter: 'blur(8px)', duration: PHI, ease: 'expo.out', stagger: 0.04 }, 0.2)
+    .from('.foot__head .hh--nav', { autoAlpha: 0, duration: 1, ease: 'sine.out' }, 0.8)
+    .from('.foot__bar .clock', { autoAlpha: 0, duration: 0.6 }, 1.4);
+  const shufs = $$('.foot__bar .shuf');
+  [[0, 1.0, 0.6, 1.2], [1, 0.5, 0.7, 1.5], [2, 1.3, 0.7, 1.9]].forEach(([i, sp, d, at]) => {
+    if (shufs[i]) end.add(() => shuffleIn(shufs[i], sp, d), at);
+  });
+  ScrollTrigger.create({
+    trigger: '.foot__name', start: 'top 100%',
+    onEnter: () => end.restart(),
+    onLeaveBack: () => { end.pause(0); $$('.foot__bar .shuf .char').forEach((c) => (c.style.opacity = '')); },
+  });
+  // the fixed menu steps aside on the closing screen, which has its own copy of it
+  ScrollTrigger.create({
+    trigger: '.foot__end', start: 'top 40%',
+    onToggle: (self) => $('.topnav').classList.toggle('is-away', self.isActive),
   });
 })();
