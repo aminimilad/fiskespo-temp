@@ -16,7 +16,7 @@
 /* 1. Info + portrait */
 .in-p--intro { width: 100vw; display: grid; grid-template-columns: 1fr 1fr; }
 .in-intro {
-  position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto;
+  position: relative; display: grid; grid-template-columns: 0.8fr 1.2fr; grid-template-rows: auto 1fr auto;
   padding: calc(var(--gut) * 0.55) var(--gut) var(--gut) calc(var(--gut) * 0.45);
 }
 .in-intro__title {
@@ -27,7 +27,8 @@
 .in-mask > span { display: block; }
 .in-intro__bio {
   grid-column: 2; align-self: center; margin-top: 18vh;
-  font-size: clamp(14px, 1.15vw, 20px); line-height: 1.25; text-transform: uppercase; letter-spacing: -0.005em;
+  font-size: clamp(13px, 1.05vw, 19px); line-height: 1.25; text-transform: uppercase; letter-spacing: -0.005em;
+  white-space: nowrap;                                /* two rows, as written: no wrapping */
 }
 .in-intro__time, .in-intro__mail { align-self: end; font-size: clamp(14px, 1.15vw, 20px); text-transform: uppercase; line-height: 1.25; }
 .in-intro__time { grid-column: 1; }
@@ -93,6 +94,7 @@
   .in-intro { min-height: 100svh; padding-top: calc(var(--gut) + 70px); grid-template-columns: 1fr; row-gap: var(--s4); }
   .in-intro__title { font-size: 40vw; }
   .in-intro__bio, .in-intro__time, .in-intro__mail { grid-column: 1; margin-top: 0; }
+  .in-intro__bio { white-space: normal; }
   .in-intro__photo { height: 115vw; }
   .in-p--pair { padding: var(--s7) var(--gut); gap: var(--s3); font-size: clamp(26px, 7vw, 34px); }
   .in-pair { text-indent: 0; padding-top: 1.6em; }
