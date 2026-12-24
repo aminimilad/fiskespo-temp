@@ -35,7 +35,7 @@
     slides[slide].classList.remove('is-on');
     slide = (slide + 1) % slides.length;
     slides[slide].classList.add('is-on');
-  }, 2200);
+  }, 700);
 
   /* ---------- splitting ---------- */
   // words: every word (an <em> counts as one) in its own span, spaces kept between them
