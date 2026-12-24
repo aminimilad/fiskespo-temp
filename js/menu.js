@@ -21,7 +21,7 @@
       <nav class="mm__big">${links.map((l) => `<a href="${l.href}"><span>${l.text}</span></a>`).join('')}</nav>
       <div class="mm__small">
         <div class="mm__group mm__g1"><p class="mm__grey" data-mm>Get in touch:</p><a href="mailto:hello@milad.studio" data-mm>hello@milad.studio</a></div>
-        <div class="mm__group mm__g2"><a href="#" data-mm>LinkedIn</a><a href="#" data-mm>Instagram</a><a href="#" data-mm>GitHub</a></div>
+        <div class="mm__group mm__g2"><a href="#" data-mm>LinkedIn</a></div>
       </div>
       <p class="mm__copy" data-mm>©2026 All Rights Reserved</p>
     </div>`;
@@ -110,10 +110,11 @@
     killAll();
     allChars.forEach((c) => { c.style.opacity = '0'; });
     blurTl = gsap.fromTo(blur, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)', opacity: 0 },
-      { backdropFilter: 'blur(30px)', webkitBackdropFilter: 'blur(30px)', opacity: 1, duration: 1.5, ease: 'expo.inOut' });
-    tl = gsap.timeline({ delay: 0.2 });
+      { backdropFilter: 'blur(30px)', webkitBackdropFilter: 'blur(30px)', opacity: 1, duration: 1.4, ease: 'power3.out' });
+    // the text comes in with the blur, not before it
+    tl = gsap.timeline({ delay: 0.05 });
     tl.fromTo(big, { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.07 }, 0.05)
-      .add(glitchIn(g1, 0.5, 1.2), 0.35)
+      .add(glitchIn(g1, 0.5, 1.2), 0.2)
       .add(glitchIn(g2, 0.3, 0.6), '<+0.4')
       .add(glitchIn(g3, 0.6, 0.6), '<+0.2');
   }
@@ -132,7 +133,7 @@
       .add(glitchOut(g2, 0.4 * S, 0.8 * S), '<+0.1')
       .add(glitchOut(g1, 0.6 * S, 1.5 * S), '<+0.167')
       .to(big, { yPercent: -110, duration: 0.7, ease: 'expo.in', stagger: { each: 0.05, from: 'end' } }, 0.05);
-    blurTl = gsap.to(blur, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)', opacity: 0, duration: 1.3, ease: 'expo.inOut', delay: 0.2, onComplete: done });
+    blurTl = gsap.to(blur, { backdropFilter: 'blur(0px)', webkitBackdropFilter: 'blur(0px)', opacity: 0, duration: 0.9, ease: 'power2.inOut', delay: 0.1, onComplete: done });
   }
 
   burger.addEventListener('click', () => {
