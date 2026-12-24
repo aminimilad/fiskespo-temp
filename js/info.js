@@ -141,6 +141,14 @@
 
   /* ---------- the panels ---------- */
   const reveals = $$('[data-reveal]').map((el) => ({ el, blur: el.dataset.reveal === 'blur', words: splitWords(el) }));
+  // value + approach read as one text: split into letters, lit in one sweep through both
+  const pairChars = [];
+  reveals.filter((r) => !r.blur).forEach(({ words }) => words.forEach((w) => {
+    const host = w.querySelector('em') || w;
+    const text = host.textContent;
+    host.textContent = '';
+    for (const c of text) { const ch = document.createElement('span'); ch.className = 'c'; ch.textContent = c; host.appendChild(ch); pairChars.push(ch); }
+  }));
   const track = $('.in-h__track');
   const mm = gsap.matchMedia();
 
@@ -151,12 +159,10 @@
       x: () => -dist(), ease: 'none',
       scrollTrigger: { trigger: '.in-h', start: 'top top', end: () => `+=${dist()}`, pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1 },
     });
-    // value / approach: grey words turn white one by one as they come in from the right
-    reveals.filter((r) => !r.blur).forEach(({ el, words }) => {
-      gsap.fromTo(words, { opacity: 0.22 }, {
-        opacity: 1, ease: 'none', stagger: 0.1,
-        scrollTrigger: { trigger: el, containerAnimation: row, start: 'left 85%', end: 'right 45%', scrub: true },
-      });
+    // value / approach: one text, grey letters turn white one after another as the row moves
+    gsap.fromTo(pairChars, { opacity: 0.22 }, {
+      opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: '.in-p--pair', containerAnimation: row, start: 'left 80%', end: 'right 75%', scrub: true },
     });
     // the statement: out of a blur, the process text after it
     reveals.filter((r) => r.blur).forEach(({ el, words }) => {
@@ -176,7 +182,11 @@
   });
 
   mm.add('(max-width: 860px)', () => {
-    reveals.forEach(({ el, words, blur }) => {
+    gsap.fromTo(pairChars, { opacity: 0.22 }, {
+      opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: '.in-p--pair', start: 'top 80%', end: 'bottom 50%', scrub: true },
+    });
+    reveals.filter((r) => r.blur).forEach(({ el, words, blur }) => {
       gsap.fromTo(words, { opacity: blur ? 0.08 : 0.22 }, {
         opacity: 1, ease: 'none', stagger: 0.1,
         scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 50%', scrub: true },
