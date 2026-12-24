@@ -73,9 +73,11 @@
   position: absolute; left: 1.2vw; right: 3vw; top: 5vh; z-index: 1;
   font-weight: 400; font-size: clamp(44px, 5.5vw, 118px); line-height: 1.1; letter-spacing: -0.025em; color: #fff;
 }
-/* the first two lines run full width, the rest starts a third of the way in (art-yakushev) */
-.in-over__a, .in-over__b { display: block; }
-.in-over__b { margin-left: 33.5vw; }
+/* one running text: the first two lines go full width, from the third on it flows a third of the way in.
+   Two empty floats shape it: a zero-width one two lines tall, then a wide one under it. */
+.in-over__f1, .in-over__f2 { float: left; }
+.in-over__f1 { width: 0; height: 2.2em; }
+.in-over__f2 { clear: left; width: 33.5vw; height: 12em; }
 .in-over__text em { font-size: 1.05em; letter-spacing: -0.02em; }
 .in-over__process {
   position: absolute; left: 37vw; right: 6vw; bottom: 6vh; z-index: 1;
@@ -98,6 +100,6 @@
   .in-p--over { min-height: 150vw; padding: var(--s6) var(--gut) var(--s7); }
   .in-over__img { left: var(--gut); right: var(--gut); top: 32vw; bottom: auto; width: auto; height: 110vw; }
   .in-over__text { position: relative; left: 0; right: 0; top: 0; font-size: 11vw; }
-  .in-over__b { margin-left: 18vw; }
+  .in-over__f2 { width: 18vw; }
   .in-over__process { position: relative; left: 0; right: 0; bottom: 0; margin-top: 75vw; grid-template-columns: 1fr; row-gap: var(--s2); font-size: 20px; }
 }
