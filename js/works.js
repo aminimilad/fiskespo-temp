@@ -1,7 +1,7 @@
 /* WORK on the front page: an endless row of flat covers standing over a red grid floor, in real perspective.
    Scrolling into it plays a short film: the camera hangs high over the floor while the grid scans out,
    swoops down and levels off, and the covers rise out of the floor one by one. Then it holds still.
-   Drag it (or swipe sideways) and it loops for ever; the floor moves with it and mirrors the covers.
+   Drag it, swipe sideways, or scroll on through the pinned hold, and it loops for ever; the floor moves with it and mirrors the covers.
    Click a cover to open the project.
    Phones (and browsers without WebGL) get the plain list of cards from the HTML instead. */
 (() => {
@@ -271,6 +271,10 @@
   // landing on the section with a jump (Back from a project, the Work link, a reload at #work) skips the
   // scroll that drives the film, so it would stop halfway; then it plays the rest through by itself
   let lastTop = null, auto = -1, lastT0 = performance.now();
+  // once the film has played the section stays pinned a while longer: scrolling up or down through that
+  // hold (wheel or trackpad, anywhere over the view) slides the covers along, then the page moves on
+  const HOLD_COVERS = 3;                                       // covers passed in the whole hold
+  let lastHold = null, holdSnapT;
   const AUTO_S = 2.6;                                          // seconds for a whole film
 
   function frame() {
@@ -279,8 +283,14 @@
     lastT0 = now;
     if (!desktop.matches) return;
     const r = sec.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) { auto = -1; lastTop = r.top; return; }   // off screen: nothing to draw
+    if (r.bottom < 0 || r.top > innerHeight) { auto = -1; lastTop = r.top; lastHold = null; return; }   // off screen: nothing to draw
     const jumped = lastTop === null || Math.abs(r.top - lastTop) > innerHeight * 0.5;
+    const hold = clamp01((-r.top - innerHeight * 0.75) / Math.max(1, sec.offsetHeight - innerHeight * 1.75));
+    if (lastHold !== null && !jumped && !down && live() && hold !== lastHold) {
+      tgt += (hold - lastHold) * HOLD_COVERS * step; idle = 0;
+      clearTimeout(holdSnapT); holdSnapT = setTimeout(snap, 160);
+    }
+    lastHold = hold;
     if (jumped && auto < 0 && r.top <= innerHeight * 0.05 && r.bottom >= innerHeight * 0.95) auto = film;
     lastTop = r.top;
     if (auto >= 0) auto = Math.min(1, auto + dt / AUTO_S);
