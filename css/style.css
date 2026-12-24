@@ -153,8 +153,8 @@ html.lenis, html.lenis body { height: auto; }
 /* the line at the top of the hero, centred */
 .hero__tag {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: max-content; max-width: calc(100% - 2 * 120px);
-  text-align: center; font-size: clamp(18px, 1.75vw, 32px); line-height: 1.22; letter-spacing: -0.015em;
+  width: max-content; max-width: calc(100% - 2 * 140px);
+  text-align: center; font-size: clamp(22px, 2.5vw, 46px); line-height: 1.15; letter-spacing: -0.02em;
 }
 .hero__tag em { font-size: 1.08em; letter-spacing: -0.02em; }
 .hh__list { list-style: none; padding-left: 0.6em; }
@@ -560,7 +560,7 @@ html.lenis, html.lenis body { height: auto; }
 
   .skills__group { gap: var(--s2); }
   .hero__head { flex-wrap: wrap; }
-  .hero__tag { position: static; transform: none; order: 2; width: 100%; max-width: none; margin-top: var(--s3); font-size: clamp(17px, 4.6vw, 22px); }
+  .hero__tag { position: static; transform: none; order: 2; width: 100%; max-width: none; margin-top: var(--s3); font-size: clamp(20px, 5.6vw, 28px); }
   .hero__tag br { display: none; }
 
   .foot { --mk: 46vw; }

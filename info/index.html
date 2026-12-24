@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Info — Studio Milad</title>
+  <meta name="description" content="Milad Amini, a designer who codes, based in Malmö: art direction, UX and native iOS.">
+  <meta name="theme-color" content="#060404">
+  <link rel="stylesheet" href="../css/style.css?v=23">
+  <link rel="stylesheet" href="../css/case.css?v=16">
+  <link rel="stylesheet" href="../css/info.css?v=1">
+  <script>
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    // came here through a link on the site: start under the veil and fade in (art-yakushev)
+    try { if (sessionStorage.getItem('ms-nav')) document.documentElement.classList.add('is-arriving'); } catch (e) {}
+  </script>
+</head>
+<body class="page-info">
+  <nav class="topnav is-on" aria-label="Main">
+    <a class="logo" href="../" aria-label="Studio Milad"><svg viewBox="-17 -728 1397 744" aria-hidden="true"><path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16ZM1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></svg></a>
+    <span class="topnav__links"><a href="../#work">Work</a><a href="./" aria-current="page">Info</a><a href="#contact">Contact</a></span>
+  </nav>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <nav class="menu" id="menu" aria-label="Menu">
+    <a href="../">Home</a><a href="../#work">Work</a><a href="./">Info</a><a href="#contact">Contact</a>
+  </nav>
+
+  <main class="in">
+    <!-- INTRO: label on the left, the clock, a line about me and how to reach me on the right -->
+    <section class="in-intro">
+      <h1 class="in-intro__title"><span class="in-mask"><span>Info</span></span></h1>
+      <div class="in-intro__row">
+        <p class="in-label">(Info)</p>
+        <div class="in-intro__copy">
+          <p class="in-intro__time">Malmö <time class="in-clock">--:--</time></p>
+          <p>Milad Amini, a designer who codes. Art direction, UX and native iOS for brands and products that want to move forward.</p>
+          <p class="in-intro__mail"><span>For inquiries:</span> <a class="link-line" href="mailto:hello@milad.studio">hello@milad.studio</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- the portrait, full width, moving slower than the page -->
+    <figure class="in-photo" data-parallax>
+      <img src="../assets/img/portrait-red.webp" alt="Milad Amini in red light" width="1254" height="1254">
+    </figure>
+
+    <section class="in-state">
+      <h2 class="in-big" data-reveal>For more than six years I've helped brands and products look <em>sharp</em>, feel effortless and work beautifully, from the first sketch to the App Store.</h2>
+    </section>
+
+    <!-- VALUE / APPROACH -->
+    <section class="in-pair">
+      <div class="in-pair__item">
+        <p class="in-label">(Value)</p>
+        <div>
+          <h3 class="in-mid" data-reveal>I believe <em>clarity</em> is always worth more than decoration: Swiss structure, bold type, honest colour and motion with a reason to move.</h3>
+          <p class="in-small">My goal is to give companies a product and a visual voice that people understand at a glance, enjoy using every day and remember long after the first tap.</p>
+        </div>
+      </div>
+      <div class="in-pair__item">
+        <p class="in-label">(Approach)</p>
+        <div>
+          <h3 class="in-mid" data-reveal>Because I both design and build, nothing gets lost between the <em>moodboard</em> and the product that ships.</h3>
+          <p class="in-small">I take work from user interviews and wireframes to pixel-perfect SwiftUI, React and GSAP, so the details survive all the way to launch, on the web and in the App Store.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- the big statement over my silhouette: the picture stays, the lines come out of a blur as you scroll -->
+    <section class="in-over">
+      <div class="in-over__pin">
+        <figure class="in-over__img"><img src="../assets/img/ghost-silhouette.webp" alt="" width="800" height="1022"></figure>
+        <p class="in-over__text" data-scrub>I believe that a <em>successful</em> project always starts with open conversations, a clear and well-organised design process and a designer who stays with the work until it <em>ships</em>.</p>
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="in-process">
+      <p class="in-label">(Process)</p>
+      <div>
+        <p class="in-mid in-mid--s" data-reveal>I work closely with my clients from the first call. We set the goal together, then I research, sketch, design, prototype and build in short rounds, with something real to look at every week.</p>
+        <a class="link-line" href="../#work">See selected work</a>
+      </div>
+    </section>
+
+    <!-- SELECTED WORK -->
+    <section class="in-list">
+      <div class="in-list__head">
+        <h2 class="in-list__title">Selected<br><em>work</em></h2>
+        <p class="in-label">All (6)</p>
+      </div>
+      <ol class="in-list__rows">
+          <li><a class="in-list__row" href="../work/folierakoket/"><span class="in-list__n">01</span><span class="in-list__name">Foliera Köket</span><span class="in-list__type">Kitchens, client</span><span class="in-list__date">11 2026</span></a></li>
+          <li><a class="in-list__row" href="../work/stepwell/"><span class="in-list__n">02</span><span class="in-list__name">Stepwell</span><span class="in-list__type">Architecture, concept</span><span class="in-list__date">11 2026</span></a></li>
+          <li><a class="in-list__row" href="../work/argent/"><span class="in-list__n">03</span><span class="in-list__name">Argent</span><span class="in-list__type">Gallery, concept</span><span class="in-list__date">12 2026</span></a></li>
+          <li><a class="in-list__row" href="../work/lull/"><span class="in-list__n">04</span><span class="in-list__name">Lull</span><span class="in-list__type">Lighting, concept</span><span class="in-list__date">12 2026</span></a></li>
+          <li><a class="in-list__row" href="../work/vespers/"><span class="in-list__n">05</span><span class="in-list__name">Vespers</span><span class="in-list__type">Perfume, concept</span><span class="in-list__date">12 2026</span></a></li>
+          <li><a class="in-list__row" href="../work/marlow/"><span class="in-list__n">06</span><span class="in-list__name">Marlow</span><span class="in-list__type">Interiors, concept</span><span class="in-list__date">12 2026</span></a></li>
+      </ol>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="in-foot" id="contact">
+    <div class="in-foot__grid">
+      <dl class="in-foot__info">
+        <div><dt><em>Email</em></dt><dd><a href="mailto:hello@milad.studio">hello@milad.studio</a></dd></div>
+        <div><dt><em>Social</em></dt><dd><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">GitHub</a></dd></div>
+      </dl>
+      <nav class="in-foot__nav" aria-label="Footer"><a href="../">Home</a><a href="../#work">Work</a><a href="./">Info</a></nav>
+    </div>
+    <p class="in-foot__big"><span>Designer who codes.</span><span><em>Based in Malmö.</em></span></p>
+    <div class="in-foot__bar">
+      <span>Malmö <time class="in-clock">--:--</time></span>
+      <span>©2026 All Rights Reserved</span>
+      <a href="#" class="in-top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <div class="grain" aria-hidden="true"></div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script src="../js/transition.js?v=1"></script>
+  <script src="../js/info.js?v=1"></script>
+</body>
+</html>
