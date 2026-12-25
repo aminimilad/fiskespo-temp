@@ -627,7 +627,8 @@ html.lenis, html.lenis body { height: auto; }
 .menu a { width: fit-content; transform: translateY(30%); transition: transform 0.8s var(--curve); }
 .menu-open .menu { visibility: visible; opacity: 1; transition: opacity 0.6s var(--curve); }
 .menu-open .menu a { transform: none; }
-.menu-open, .menu-open body { overflow: hidden; }
+.menu-open { overflow: hidden; }
+.menu-open body { overflow: visible; }   /* body must not become its own scroller (its overflow-x would), or the footer field comes unstuck */
 
 @media (prefers-reduced-motion: reduce) {
   .grain { display: none; }
