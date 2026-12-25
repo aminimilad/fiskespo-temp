@@ -11,7 +11,6 @@
   if (gsap) {
     gsap.from('.ct-big a > *', { yPercent: 105, duration: 1.5, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
     gsap.from('.ct-note p, .ct-field, .ct-send', { autoAlpha: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: 0.55 });
-    if (window.ScrollTrigger) gsap.to('.ct-bg img', { yPercent: -10, ease: 'none', scrollTrigger: { trigger: '.ct-bg', start: 'top bottom', end: 'bottom top', scrub: true } });
   }
 
   const form = $('.ct-form');
