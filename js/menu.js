@@ -20,8 +20,8 @@
     <div class="mm__wrap">
       <nav class="mm__big">${links.map((l) => `<a href="${l.href}"><span>${l.text}</span></a>`).join('')}</nav>
       <div class="mm__small">
-        <div class="mm__group mm__g1"><p class="mm__grey" data-mm>Get in touch:</p><a href="mailto:hello@milad.studio" data-mm>hello@milad.studio</a></div>
-        <div class="mm__group mm__g2"><a href="#" data-mm>LinkedIn</a></div>
+        <div class="mm__group mm__g1"><p class="mm__grey" data-mm>Get in touch:</p><a href="mailto:miladvmini@gmail.com" data-mm>miladvmini@gmail.com</a></div>
+        <div class="mm__group mm__g2"><a href="https://www.linkedin.com/in/milad-amini-99am/" target="_blank" rel="noopener" data-mm>LinkedIn</a></div>
       </div>
       <p class="mm__copy" data-mm>©2026 All Rights Reserved</p>
     </div>`;

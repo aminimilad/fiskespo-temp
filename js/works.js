@@ -347,10 +347,11 @@
     setTitle(mid, vel);
   }
 
+  // on phones the canvas is hidden until has-gl is set, so set it before measuring
+  document.documentElement.classList.add('has-gl');
   resize();
   // phones fire resize when the address bar slides; only a change of width needs a new layout
   let lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== lastW || !phone.matches) { lastW = innerWidth; resize(); } });
-  document.documentElement.classList.add('has-gl');
   requestAnimationFrame(frame);
 })();

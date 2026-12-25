@@ -154,7 +154,7 @@
   const track = $('.in-h__track');
   const mm = gsap.matchMedia();
 
-  mm.add('(min-width: 861px)', () => {
+  if (track) mm.add('(min-width: 861px)', () => {
     const dist = () => track.scrollWidth - innerWidth;
     // the row moves left while the page is pinned; the distance scrolled is the row's own extra width
     const row = gsap.to(track, {
@@ -182,7 +182,7 @@
     gsap.fromTo('.in-over__img img', { xPercent: -6, scale: 1.1 }, { xPercent: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.in-p--over', containerAnimation: row, start: 'left right', end: 'left left', scrub: true } });
   });
 
-  mm.add('(max-width: 860px)', () => {
+  if (track) mm.add('(max-width: 860px)', () => {
     gsap.fromTo(pairChars, { opacity: 0.22 }, {
       opacity: 1, ease: 'none', stagger: 0.1,
       scrollTrigger: { trigger: '.in-p--pair', start: 'top 80%', end: 'bottom 50%', scrub: true },
