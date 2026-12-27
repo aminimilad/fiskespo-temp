@@ -255,7 +255,7 @@
 .wg { position: relative; height: 100vh; margin: 0 calc(-1 * var(--gut)); }   /* js/works.js sets the real height */
 .wg__sticky { position: absolute; inset: 0; overflow: hidden; }
 .wg__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: none; touch-action: pan-y; user-select: none; }
-.wg.is-drag .wl__cursor, .is-drag ~ .wl__cursor { transform: translate(-50%, -50%) scale(0.85); }
+.wl__cursor.is-drag, .wg.is-drag .wl__cursor, .is-drag ~ .wl__cursor { transform: translate(-50%, -50%) scale(0.85); }
 /* the name over the middle panel, its type just inside the panel's top, the count under it
    (--pt / --pb: the panel's top and bottom edge, set by js/works.js) */
 .wg__ui { position: absolute; inset: 0; pointer-events: none; color: var(--fg); text-align: center; }

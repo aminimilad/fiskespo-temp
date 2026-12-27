@@ -203,15 +203,19 @@
   let cur = 0, tgt = 0, vel = 0, mx = -1, my = -1, hover = -1;
   let down = false, moved = 0, lastX = 0, lastT = 0, flick = 0, idle = 0;
   const pill = document.querySelector('.wl__cursor');
+  // the pill lives on <body>: inside the work section (which the parallax transforms) "fixed" would be
+  // measured from the section instead of the screen, and the pill would drift away from the mouse
+  if (pill) document.body.appendChild(pill);
+  let cx = -1, cy = -1;                 // last mouse position on screen, to follow the page when it scrolls under a still mouse
   const snap = () => { tgt = Math.round(tgt / step) * step; };
-  const local = (e) => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+  const local = (e) => { cx = e.clientX; cy = e.clientY; const r = canvas.getBoundingClientRect(); mx = cx - r.left; my = cy - r.top; };
 
   canvas.addEventListener('pointerdown', (e) => {
     local(e);
     if (e.button !== 0 || !live()) return;
     down = true; moved = 0; lastX = e.clientX; lastT = performance.now(); flick = 0;
     canvas.setPointerCapture(e.pointerId);
-    sec.classList.add('is-drag');
+    sec.classList.add('is-drag'); if (pill) pill.classList.add('is-drag');
   });
   canvas.addEventListener('pointermove', (e) => {
     local(e);
@@ -226,13 +230,13 @@
   const release = () => {
     if (!down) return;
     down = false;
-    sec.classList.remove('is-drag');
+    sec.classList.remove('is-drag'); if (pill) pill.classList.remove('is-drag');
     tgt -= flick * 260;
     snap();
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
-  canvas.addEventListener('pointerleave', (e) => { if (!down || e.pointerType !== 'mouse') mx = my = -1; });
+  canvas.addEventListener('pointerleave', (e) => { if (!down || e.pointerType !== 'mouse') { mx = my = -1; cx = cy = -1; } });
   // a tap or click opens the panel under it (worked out here too: on a phone there is no hover first)
   let lastList = [], lastK = 0;
   canvas.addEventListener('click', (e) => {
@@ -339,6 +343,12 @@
     ui.style.transform = `translateY(${(1 - tIn) * 24}px)`;
 
     canvas.style.cursor = live() ? 'none' : '';
+    // the page can move under a still mouse (a jump from the menu, the wheel): keep the hover point in step
+    if (cx >= 0) {
+      const r = canvas.getBoundingClientRect();
+      if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) { if (!down) { mx = my = -1; cx = cy = -1; } }
+      else { mx = cx - r.left; my = cy - r.top; }
+    }
     if (pill) {
       const label = down && moved > 6 ? 'Drag' : (hover >= 0 ? 'See project' : 'Drag');
       if (pill.textContent !== label) pill.textContent = label;
