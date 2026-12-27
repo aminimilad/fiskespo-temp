@@ -24,9 +24,14 @@
     const label = send.textContent;
     send.disabled = true;
     send.textContent = 'Please wait…';
+    // FormSubmit can take a minute to answer: say so, and give up after two
+    const slow = setTimeout(() => { send.textContent = 'Still sending…'; }, 8000);
+    const ctl = new AbortController();
+    const cut = setTimeout(() => ctl.abort(), 120000);
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${TO}`, {
         method: 'POST',
+        signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           ...data,
@@ -41,9 +46,12 @@
       page.classList.add('is-sent');
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     } catch (err) {
+      console.warn('Contact form:', err && err.message);
       page.classList.add('is-failed');
       send.disabled = false;
       send.textContent = label;
+    } finally {
+      clearTimeout(slow); clearTimeout(cut);
     }
   });
 })();
