@@ -162,7 +162,6 @@
   lenis && lenis.stop();
   root.classList.add('is-loading');
   // on a first visit the title card's logo flies into the corner and becomes the nav logo
-  const flying = !root.classList.contains('is-arriving') && !!$('.intro');
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
   if (heroG) intro.to(heroG.state, { intro: 1, duration: PHI, ease: 'power2.out' }, 0);
   if (phone) intro.from('.hero .name .word', { yPercent: 150, duration: 1.8, stagger: { each: 0.12 }, ease: 'expo.inOut' }, 0.2);
@@ -172,7 +171,7 @@
     duration: PHI,
     stagger: { each: 0.1 / PHI, from: 'center' },
   }, 1 / PHI);
-  if (!flying) intro.from('.topnav .logo', {
+  intro.from('.topnav .logo', {
     yPercent: 110, autoAlpha: 0, rotate: 6, transformOrigin: '0% 100%', filter: 'blur(8px)', duration: PHI,
   }, 1 / PHI ** 2);
   intro
@@ -495,7 +494,12 @@
     const baseInBox = (fs - (asc + desc)) / 2 + asc;    // baseline inside a line-height: 1 box
     svg.style.width = capH * 2094 / 712 + 'px';
     // centred by GSAP itself (a CSS translate would be folded into its x/y and lost mid-flight)
-    gsap.set([name, svg], { xPercent: -50, yPercent: -50 });
+    // desktop: the name starts at 23.6%, the golden cut of the screen's golden left field
+    // (0.382 × 0.618); phones: centred. The mark is centred on the name.
+    const centred = matchMedia('(max-width: 860px)').matches;
+    gsap.set(name, { xPercent: centred ? -50 : 0, yPercent: -50 });
+    const nr = name.getBoundingClientRect();
+    gsap.set(svg, { left: nr.left + nr.width / 2, xPercent: -50, yPercent: -50 });
     const load = { p: 0 };
     const show = () => { num.textContent = Math.round(load.p * 100); };
     show();
@@ -504,8 +508,8 @@
     if (heroG) card.to(heroG.state, { intro: 1, duration: 3.2, ease: 'sine.inOut' }, 0.1);
     card
       .fromTo(num, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: 'sine.out' }, 0.5)
-      .to(load, { p: 0.9, duration: 3, ease: 'power1.inOut', onUpdate: show }, 0.3)
-      .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.2, ease: 'sine.inOut' }, 0.7);
+      .to(load, { p: 0.9, duration: 3.6, ease: 'power1.inOut', onUpdate: show }, 0.3)
+      .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 3.2, ease: 'sine.inOut' }, 0.6);
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
@@ -534,30 +538,15 @@
         .to(name.querySelectorAll('.in-s, .in-m'), { autoAlpha: 0, duration: 0.6, ease: 'sine.inOut' }, 1.7)
         .fromTo(q('.il-dash'), { attr: { x: 825, width: 0 } }, { attr: { x: 625, width: 400 }, duration: 1, ease: 'expo.inOut' }, 1.75)
         .fromTo(q('.il-c'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'sine.out' }, 2.0)
-        .add(fly, 2.5);
+        .add(fly, 2.7);
     }
 
     function fly() {
-      const navLogo = $('.topnav .logo');
-      const to = navLogo.querySelector('svg').getBoundingClientRect();
-      const from = svg.getBoundingClientRect();
-      const lands = to.width > 0;
-      gsap.set(svg, { transformOrigin: '0% 0%' });
-      const out = gsap.timeline({
-        onComplete: () => {
-          if (lands) gsap.set(navLogo, { autoAlpha: 1 });
-          el.remove();
-        },
-      });
-      out.add(onReveal, 0.35);
-      if (lands) {
-        out.to(svg, {
-          x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width,
-          duration: 1.6, ease: 'expo.inOut',
-        }, 0);
-      } else {
-        out.to(svg, { autoAlpha: 0, duration: 0.8, ease: 'sine.out' }, 0);
-      }
+      // the mark does not travel: it fades out where it is, so the eye stays in the middle,
+      // and the page (with the nav logo) comes in under it
+      const out = gsap.timeline({ onComplete: () => el.remove() });
+      out.to(svg, { autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 0)
+        .add(onReveal, 0.3);
     }
   }
 })();
