@@ -1,11 +1,12 @@
-/* Contact page: the address rises line by line, the note and the form follow; the form is sent with
-   FormSubmit (formsubmit.co) straight to the inbox, without leaving the page. */
+/* Contact page: the address rises line by line, the note and the form follow; the form is sent to the
+   site's own mail function (api/contact.js) without leaving the page. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const page = $('.ct');
   if (!page) return;
-  const TO = 'miladvmini@gmail.com';
+  // the site's own sender (api/contact.js on Vercel); GitHub Pages has none, so it posts there too
+  const API = 'https://milad.studio/api/contact';
 
   const gsap = window.gsap;
   if (gsap) {
@@ -24,25 +25,19 @@
     const label = send.textContent;
     send.disabled = true;
     send.textContent = 'Please wait…';
-    // FormSubmit can take a minute to answer: say so, and give up after two
+    // if sending takes a while, say so, and give up after a minute
     const slow = setTimeout(() => { send.textContent = 'Still sending…'; }, 8000);
     const ctl = new AbortController();
-    const cut = setTimeout(() => ctl.abort(), 120000);
+    const cut = setTimeout(() => ctl.abort(), 60000);
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${TO}`, {
+      const res = await fetch(API, {
         method: 'POST',
         signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          ...data,
-          _subject: `New enquiry from ${data.name || 'the website'}`,
-          _replyto: data.email,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: JSON.stringify(data),
       });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
+      if (!res.ok || !out.ok) throw new Error(out.error || res.status);
       page.classList.add('is-sent');
       if (window.ScrollTrigger) ScrollTrigger.refresh();
     } catch (err) {
