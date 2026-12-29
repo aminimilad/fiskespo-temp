@@ -465,16 +465,35 @@ html.lenis, html.lenis body { height: auto; }
 .foot__bar .hero__down { white-space: nowrap; }
 .shuf .char { opacity: 0; }
 
-/* ---------------- INTRO: the S—M mark ---------------- */
+/* ---------------- INTRO: Studio Milad → S—M ---------------- */
+/* no backdrop of its own: the hero's background (black until it breathes in) shows through */
 .intro { position: fixed; inset: 0; z-index: 99; display: none; color: var(--fg); }
-.js .intro { display: grid; place-items: center; }
-.intro__bg { position: absolute; inset: 0; background: #060404; }
-.intro__mark { position: relative; width: min(30vw, 560px); }
-.intro__logo { display: block; width: 100%; height: auto; overflow: visible; fill: currentColor; visibility: hidden; }
+.js .intro { display: block; }
+.intro__name,
+.intro__logo { position: absolute; left: 38.2%; top: 50%; translate: -50% -50%; }   /* the golden line */
+.intro__name {
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 88px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.intro__name em { font-size: 1.06em; letter-spacing: -0.02em; }
+.intro__name span { display: inline-block; }
+.intro__logo { height: auto; overflow: visible; fill: currentColor; visibility: hidden; }
 .intro__logo .il-c { fill: none; stroke: currentColor; stroke-width: 24; }
-.intro__line { position: absolute; left: 0; right: 0; top: calc(100% + clamp(18px, 2.2vw, 36px)); height: 1px; background: rgba(242, 239, 233, 0.16); }
-.intro__line i { position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
-@media (max-width: 860px) { .intro__mark { width: 56vw; } }
+.intro__num {
+  position: absolute; right: var(--s3); bottom: var(--s3); margin: 0;
+  font-size: clamp(26px, 2.6vw, 52px); line-height: 0.9; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+}
+@media (max-width: 860px) {
+  .intro__name, .intro__logo { left: 50%; }
+  .intro__name { font-size: 10vw; }
+}
 .js.is-loading, .js.is-loading body { overflow: hidden; }
 
 /* ---------------- GRAIN ---------------- */

@@ -471,31 +471,63 @@
     },
   });
 
-  /* ---------- INTRO: the S—M mark ---------- */
-  // the S, the dash, the M and the © rise one after another out of a mask while a hairline under
-  // them fills with the loading; when the page is ready the line goes, the black lifts away and
-  // the logo moves into the corner, where it becomes the nav logo
+  /* ---------- INTRO: Studio Milad → S—M ---------- */
+  // calm, like a console booting: the background breathes in, "Studio Milad" fades in out of a blur
+  // on the golden line (the centre on phones), the count runs in the corner while the page loads;
+  // then the other letters dissolve, the S (turning into its mirror) and the M glide into the S—M
+  // mark, the dash and the © appear, and the mark moves into the corner as the nav logo
   function runIntro(whenReady, onReveal) {
     const el = $('.intro');
+    const name = $('.intro__name');
     const svg = $('.intro__logo');
+    const num = $('.intro__num');
     const q = (c) => svg.querySelector(c);
-    const parts = [q('.il-s'), q('.il-m'), q('.il-c')];
-    const bar = $('.intro__line i');
+    const fs = parseFloat(getComputedStyle(name).fontSize);
+    svg.style.width = fs * 3 + 'px';
     const load = { p: 0 };
+    const show = () => { num.textContent = Math.round(load.p * 100); };
+    show();
 
     const card = gsap.timeline();
+    if (heroG) card.to(heroG.state, { intro: 1, duration: 3.2, ease: 'sine.inOut' }, 0.1);
     card
-      .set(svg, { autoAlpha: 1 }, 0)
-      .from(parts, { y: 760, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 0.2)
-      .fromTo(q('.il-dash'), { scaleX: 0 }, { scaleX: 1, svgOrigin: '625 -352', duration: 1.2, ease: 'expo.inOut' }, 0.3)
-      .from('.intro__line', { scaleX: 0, transformOrigin: '0 50%', duration: 1, ease: 'expo.inOut' }, 0.1)
-      .to(load, { p: 0.85, duration: 1.9, ease: 'power2.inOut', onUpdate: () => gsap.set(bar, { scaleX: load.p }) }, 0.4);
+      .fromTo(num, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: 'sine.out' }, 0.5)
+      .to(load, { p: 0.9, duration: 3, ease: 'power1.inOut', onUpdate: show }, 0.3)
+      .fromTo(name, { autoAlpha: 0, filter: 'blur(14px)', letterSpacing: '0.03em' },
+        { autoAlpha: 1, filter: 'blur(0px)', letterSpacing: '-0.04em', duration: 2.4, ease: 'sine.out' }, 0.7);
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
-    Promise.all([done, ready]).then(leave);
+    Promise.all([done, ready]).then(morph);
 
-    function leave() {
+    function morph() {
+      const tl = gsap.timeline();
+      tl.to(load, { p: 1, duration: 0.7, ease: 'power2.out', onUpdate: show }, 0)
+        .to(num, { autoAlpha: 0, duration: 0.9, ease: 'sine.inOut' }, 0.9)
+        .to(name.querySelectorAll('.in-r'), { autoAlpha: 0, filter: 'blur(10px)', duration: 1.1, ease: 'sine.inOut' }, 0.3);
+      // each letter glides onto its shape in the mark (centre on centre, cap height on mark height)
+      [[name.querySelector('.in-s'), q('.il-s'), 1, true], [name.querySelector('.in-m'), q('.il-m'), 1.06, false]]
+        .forEach(([span, shape, em, mirror]) => {
+          const a = span.getBoundingClientRect();
+          const b = shape.getBoundingClientRect();
+          const k = b.height / (fs * em * 0.72);
+          tl.to(span, {
+            x: b.left + b.width / 2 - (a.left + a.width / 2),
+            y: b.top + b.height / 2 - (a.top + a.height * 0.55),
+            scale: k,
+            rotationY: mirror ? 180 : 0,
+            transformPerspective: 800,
+            duration: 1.5, ease: 'expo.inOut',
+          }, 0.6);
+        });
+      tl.fromTo(svg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'sine.inOut' }, 1.7)
+        .to(name.querySelectorAll('.in-s, .in-m'), { autoAlpha: 0, duration: 0.6, ease: 'sine.inOut' }, 1.7)
+        .fromTo(q('.il-dash'), { scaleX: 0 }, { scaleX: 1, svgOrigin: '825 -352', duration: 1, ease: 'expo.inOut' }, 1.75)
+        .fromTo(q('.il-c'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'sine.out' }, 2.0)
+        .add(fly, 2.5);
+    }
+
+    function fly() {
       const navLogo = $('.topnav .logo');
       const to = navLogo.querySelector('svg').getBoundingClientRect();
       const from = svg.getBoundingClientRect();
@@ -507,18 +539,14 @@
           el.remove();
         },
       });
-      out
-        .to(bar, { scaleX: 1, duration: 0.5, ease: 'power2.out' }, 0)
-        .to('.intro__line', { scaleX: 0, transformOrigin: '100% 50%', duration: 0.7, ease: 'expo.inOut' }, 0.45)
-        .to('.intro__bg', { yPercent: -100, duration: 1.3, ease: 'expo.inOut' }, 0.8)
-        .add(onReveal, 1.0);
+      out.add(onReveal, 0.35);
       if (lands) {
         out.to(svg, {
           x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width,
-          duration: 1.4, ease: 'expo.inOut',
-        }, 0.7);
+          duration: 1.6, ease: 'expo.inOut',
+        }, 0);
       } else {
-        out.to(svg, { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.7);
+        out.to(svg, { autoAlpha: 0, duration: 0.8, ease: 'sine.out' }, 0);
       }
     }
   }
