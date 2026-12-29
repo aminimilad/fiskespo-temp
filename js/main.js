@@ -484,6 +484,8 @@
     const q = (c) => svg.querySelector(c);
     const fs = parseFloat(getComputedStyle(name).fontSize);
     svg.style.width = fs * 3 + 'px';
+    // centred by GSAP itself (a CSS translate would be folded into its x/y and lost mid-flight)
+    gsap.set([name, svg], { xPercent: -50, yPercent: -50 });
     const load = { p: 0 };
     const show = () => { num.textContent = Math.round(load.p * 100); };
     show();
@@ -493,8 +495,7 @@
     card
       .fromTo(num, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: 'sine.out' }, 0.5)
       .to(load, { p: 0.9, duration: 3, ease: 'power1.inOut', onUpdate: show }, 0.3)
-      .fromTo(name, { autoAlpha: 0, filter: 'blur(14px)', letterSpacing: '0.03em' },
-        { autoAlpha: 1, filter: 'blur(0px)', letterSpacing: '-0.04em', duration: 2.4, ease: 'sine.out' }, 0.7);
+      .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.2, ease: 'sine.inOut' }, 0.7);
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
@@ -504,9 +505,9 @@
       const tl = gsap.timeline();
       tl.to(load, { p: 1, duration: 0.7, ease: 'power2.out', onUpdate: show }, 0)
         .to(num, { autoAlpha: 0, duration: 0.9, ease: 'sine.inOut' }, 0.9)
-        .to(name.querySelectorAll('.in-r'), { autoAlpha: 0, filter: 'blur(10px)', duration: 1.1, ease: 'sine.inOut' }, 0.3);
+        .to(name.querySelectorAll('.in-r'), { autoAlpha: 0, duration: 1.1, ease: 'sine.inOut' }, 0.3);
       // each letter glides onto its shape in the mark (centre on centre, cap height on mark height)
-      [[name.querySelector('.in-s'), q('.il-s'), 1, true], [name.querySelector('.in-m'), q('.il-m'), 1.06, false]]
+      [[name.querySelector('.in-s'), q('.il-s'), 1, true], [name.querySelector('.in-m'), q('.il-m'), 1, false]]
         .forEach(([span, shape, em, mirror]) => {
           const a = span.getBoundingClientRect();
           const b = shape.getBoundingClientRect();
@@ -522,7 +523,7 @@
         });
       tl.fromTo(svg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'sine.inOut' }, 1.7)
         .to(name.querySelectorAll('.in-s, .in-m'), { autoAlpha: 0, duration: 0.6, ease: 'sine.inOut' }, 1.7)
-        .fromTo(q('.il-dash'), { scaleX: 0 }, { scaleX: 1, svgOrigin: '825 -352', duration: 1, ease: 'expo.inOut' }, 1.75)
+        .fromTo(q('.il-dash'), { attr: { x: 825, width: 0 } }, { attr: { x: 625, width: 400 }, duration: 1, ease: 'expo.inOut' }, 1.75)
         .fromTo(q('.il-c'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'sine.out' }, 2.0)
         .add(fly, 2.5);
     }
