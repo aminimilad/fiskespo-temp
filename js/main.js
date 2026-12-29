@@ -471,7 +471,7 @@
   });
 
   /* ---------- INTRO: Studio Milad ---------- */
-  // calm, like a console booting: the background breathes in, "Studio Milad" fades in slowly at
+  // calm, like a console booting: the background breathes in first, then "Studio Milad" fades in slowly at
   // 23.6% (the golden cut of the screen's golden left field, 0.382 × 0.618; centred on phones)
   // while the count runs in the corner; when the page is ready it fades out quickly
   function runIntro(whenReady, onReveal) {
@@ -485,11 +485,11 @@
     show();
 
     const card = gsap.timeline();
-    if (heroG) card.to(heroG.state, { intro: 1, duration: 3.2, ease: 'sine.inOut' }, 0.1);
+    if (heroG) card.to(heroG.state, { intro: 1, duration: 2.6, ease: 'sine.inOut' }, 0.1);
     card
       .fromTo(num, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.6, ease: 'sine.out' }, 0.5)
-      .to(load, { p: 0.9, duration: 3.6, ease: 'power1.inOut', onUpdate: show }, 0.3)
-      .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 3.2, ease: 'sine.inOut' }, 0.6);
+      .to(load, { p: 0.9, duration: 4.4, ease: 'power1.inOut', onUpdate: show }, 0.3)
+      .fromTo(name, { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.4, ease: 'sine.inOut' }, 2.4);   // after the background
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
