@@ -6,7 +6,7 @@
   <title>Studio Milad — Art Direction, UX &amp; iOS</title>
   <meta name="description" content="Studio Milad. Milad Amini, art director, UX designer and iOS developer in Malmö.">
   <meta name="theme-color" content="#060404">
-  <link rel="stylesheet" href="css/style.css?v=29">
+  <link rel="stylesheet" href="css/style.css?v=30">
   <link rel="stylesheet" href="css/case.css?v=17">
   <link rel="stylesheet" href="css/menu.css?v=1">
   <script>
@@ -31,22 +31,21 @@
   </script>
 </head>
 <body>
-  <!-- INTRO: the S—M mark, drawn on black like a title card, then it flies into the corner -->
+  <!-- INTRO: the S—M mark rises out of a mask, a hairline fills, then the logo moves into the corner -->
   <div class="intro" aria-hidden="true">
-    <div class="intro__half intro__half--t"></div>
-    <div class="intro__half intro__half--b"></div>
-    <div class="intro__flare"></div>
-    <svg class="intro__logo" viewBox="-17 -728 2094 744">
-      <g class="il-sg"><path class="il-p il-s" d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/></g>
-      <rect class="il-dash" x="625" y="-382" width="400" height="60"/>
-      <g class="il-mg"><path class="il-p il-m" transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></g>
-      <circle class="il-c" cx="1952" cy="-612" r="100"/>
-      <path class="il-c" d="M1982.8 -646.2A46 46 0 1 0 1982.8 -577.8"/>
-    </svg>
-    <p class="intro__meta intro__meta--tl">Milad Amini<br>Portfolio ©2026</p>
-    <p class="intro__meta intro__meta--tr">Malmö, Sweden<br>Scene 01</p>
-    <p class="intro__meta intro__meta--bl">TC <span class="intro__tc">00:00:00:00</span></p>
-    <p class="intro__meta intro__meta--br">Loading <span class="intro__pct">000</span>%</p>
+    <div class="intro__bg"></div>
+    <div class="intro__mark">
+      <svg class="intro__logo" viewBox="-17 -728 2094 744">
+        <defs><clipPath id="il-clip"><rect x="-60" y="-760" width="2200" height="800"/></clipPath></defs>
+        <g clip-path="url(#il-clip)">
+          <g class="il-s"><path d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/></g>
+          <rect class="il-dash" x="625" y="-382" width="400" height="60"/>
+          <g class="il-m"><path transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></g>
+          <g class="il-c"><circle cx="1952" cy="-612" r="100"/><path d="M1982.8 -646.2A46 46 0 1 0 1982.8 -577.8"/></g>
+        </g>
+      </svg>
+      <div class="intro__line"><i></i></div>
+    </div>
   </div>
 
   <!-- fixed nav, shows once the hero has scrolled away -->
@@ -261,7 +260,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="js/gradient.js?v=20"></script>
   <script src="js/transition.js?v=1"></script>
-  <script src="js/main.js?v=25"></script>
+  <script src="js/main.js?v=26"></script>
   <script src="js/works.js?v=18"></script>
   <script src="js/menu.js?v=3"></script>
 </body>

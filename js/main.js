@@ -471,48 +471,31 @@
     },
   });
 
-  /* ---------- INTRO: the S—M title card ---------- */
-  // black screen, a red hairline ignites with an anamorphic flare, the S and the M slide out of it
-  // while their outlines draw, they fill in, the © turns once; when the page is ready the black
-  // splits open along the hairline and the logo flies into the corner, where it becomes the nav logo
+  /* ---------- INTRO: the S—M mark ---------- */
+  // the S, the dash, the M and the © rise one after another out of a mask while a hairline under
+  // them fills with the loading; when the page is ready the line goes, the black lifts away and
+  // the logo moves into the corner, where it becomes the nav logo
   function runIntro(whenReady, onReveal) {
     const el = $('.intro');
     const svg = $('.intro__logo');
     const q = (c) => svg.querySelector(c);
-    const S = q('.il-s'), M = q('.il-m'), dash = q('.il-dash');
-    const rings = [...svg.querySelectorAll('.il-c')];
-    const lines = [S, M, ...rings];
-    lines.forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
-    const pct = $('.intro__pct'), tc = $('.intro__tc');
-    const clock = { p: 0 };
-    const two = (n) => String(n).padStart(2, '0');
-    const tick = () => {
-      pct.textContent = String(Math.round(clock.p * 100)).padStart(3, '0');
-      const f = Math.round(clock.p * 4.2 * 24);
-      tc.textContent = `00:00:${two(Math.floor(f / 24))}:${two(f % 24)}`;
-    };
-    tick();
+    const parts = [q('.il-s'), q('.il-m'), q('.il-c')];
+    const bar = $('.intro__line i');
+    const load = { p: 0 };
 
-    const card = gsap.timeline({ defaults: { ease: 'expo.inOut' } });
+    const card = gsap.timeline();
     card
       .set(svg, { autoAlpha: 1 }, 0)
-      .to(clock, { p: 0.9, duration: 2.9, ease: 'power1.inOut', onUpdate: tick }, 0)
-      .from('.intro__meta', { autoAlpha: 0, y: 10, duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 0.15)
-      .fromTo(svg, { scale: 0.92, filter: 'blur(6px)' }, { scale: 1, filter: 'blur(0px)', duration: 3.2, ease: 'power3.out' }, 0)
-      .fromTo(dash, { scaleX: 0 }, { scaleX: 1, svgOrigin: '825 -352', duration: 1.3 }, 0.25)
-      .fromTo('.intro__flare', { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.9, ease: 'expo.out' }, 0.55)
-      .to('.intro__flare', { autoAlpha: 0.35, duration: 1.4, ease: 'power2.out' }, 1.3)
-      .from(q('.il-sg'), { x: 380, duration: 1.7 }, 0.4)
-      .from(q('.il-mg'), { x: -380, duration: 1.7 }, 0.4)
-      .to(lines, { strokeDashoffset: 0, duration: 1.7, stagger: 0.12, ease: 'power2.inOut' }, 0.45)
-      .to([S, M], { fillOpacity: 1, duration: 0.9, ease: 'power2.out' }, 1.75)
-      .to([S, M], { strokeOpacity: 0, duration: 0.6, ease: 'power2.out' }, 2.2);
+      .from(parts, { y: 760, duration: 1.4, stagger: 0.12, ease: 'expo.out' }, 0.2)
+      .fromTo(q('.il-dash'), { scaleX: 0 }, { scaleX: 1, svgOrigin: '625 -352', duration: 1.2, ease: 'expo.inOut' }, 0.3)
+      .from('.intro__line', { scaleX: 0, transformOrigin: '0 50%', duration: 1, ease: 'expo.inOut' }, 0.1)
+      .to(load, { p: 0.85, duration: 1.9, ease: 'power2.inOut', onUpdate: () => gsap.set(bar, { scaleX: load.p }) }, 0.4);
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
-    Promise.all([done, ready]).then(fly);
+    Promise.all([done, ready]).then(leave);
 
-    function fly() {
+    function leave() {
       const navLogo = $('.topnav .logo');
       const to = navLogo.querySelector('svg').getBoundingClientRect();
       const from = svg.getBoundingClientRect();
@@ -525,21 +508,17 @@
         },
       });
       out
-        .to(clock, { p: 1, duration: 0.45, ease: 'power2.out', onUpdate: tick }, 0)
-        .to('.intro__meta', { autoAlpha: 0, y: -6, duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 0.4)
-        .to('.intro__flare', { scaleX: 1.6, autoAlpha: 1, duration: 0.35, ease: 'power2.in' }, 0.3)
-        .to('.intro__flare', { autoAlpha: 0, duration: 0.7, ease: 'power2.out' }, 0.65)
-        .to('.intro__half--t', { yPercent: -101, duration: 1.4, ease: 'expo.inOut' }, 0.55)
-        .to('.intro__half--b', { yPercent: 101, duration: 1.4, ease: 'expo.inOut' }, 0.55)
-        .to(dash, { fill: getComputedStyle(svg).color, duration: 0.8, ease: 'power2.inOut' }, 0.7)
-        .add(onReveal, 0.8);
+        .to(bar, { scaleX: 1, duration: 0.5, ease: 'power2.out' }, 0)
+        .to('.intro__line', { scaleX: 0, transformOrigin: '100% 50%', duration: 0.7, ease: 'expo.inOut' }, 0.45)
+        .to('.intro__bg', { yPercent: -100, duration: 1.3, ease: 'expo.inOut' }, 0.8)
+        .add(onReveal, 1.0);
       if (lands) {
         out.to(svg, {
           x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width,
-          duration: 1.5, ease: 'expo.inOut',
-        }, 0.5);
+          duration: 1.4, ease: 'expo.inOut',
+        }, 0.7);
       } else {
-        out.to(svg, { scale: 0.6, autoAlpha: 0, filter: 'blur(8px)', duration: 1.1, ease: 'expo.in' }, 0.5);
+        out.to(svg, { autoAlpha: 0, duration: 0.6, ease: 'power2.out' }, 0.7);
       }
     }
   }
