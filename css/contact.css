@@ -1,29 +1,32 @@
 /* Contact page (art-yakushev /contact): the address set huge over four lines, a short note, the form, then the black page, then the footer of the other pages. */
 .ct { position: relative; overflow: hidden; background: #000; }
 
-/* the address, one line per link, in difference so it stays white over anything */
-.ct-hero { position: relative; z-index: 2; padding: 1vw 1.2vw 0; }   /* as art-yakushev: right at the top and the left edge */
+/* the grid (art-yakushev): the address starts on the logo's left edge; .com, and the form under it, start
+   8vw in; the note starts at 67vw, its last line on the baseline of .com (js/contact.js lines it up) */
+.ct { --ct-x: var(--gut); --ct-in: calc(var(--ct-x) + 8vw); --ct-nx: 67vw; --ct-fs: 10.8vw; }
+.ct-hero { position: relative; z-index: 2; padding: 1vw 0 0 var(--ct-x); }
 .ct-big { display: flex; flex-direction: column; align-items: flex-start; mix-blend-mode: difference; color: #fff; }
-/* room under each line for g and @, without spreading the lines */
-.ct-big a { display: flex; align-items: flex-start; gap: 0.06em; overflow: hidden; color: inherit; padding-bottom: 0.14em; margin-bottom: -0.14em; }
-.ct-big span { display: block; font-size: 10.8vw; font-weight: 500; line-height: 0.84; letter-spacing: -0.035em; text-transform: uppercase; padding-right: 0.04em; }
+/* each line clips its letters for the rise-in, so leave room round them: under for @ and g, at the sides for overhangs */
+.ct-big a { display: flex; align-items: flex-start; gap: 0.06em; overflow: hidden; color: inherit; font-size: var(--ct-fs);   /* em here = the letters' size */
+  padding: 0.06em 0.06em 0.26em; margin: -0.06em -0.06em -0.26em; }
+.ct-big span { display: block; font-size: 1em; font-weight: 500; line-height: 0.84; letter-spacing: -0.035em; text-transform: uppercase; }
 .ct-big .ch { display: inline; }
-.ct-big .ct-l3 { margin-left: 20.4vw; }
-.ct-big .ct-l4 { margin-left: 8vw; }
-.ct-arrow { width: 0.2em; height: 0.2em; margin-top: 0.1em; margin-left: 0.12em; font-size: 10.8vw; flex: none; }
+/* the letters' own side bearing, so the ink (not the box) sits on the grid line */
+.ct-big a:first-child span:first-child { margin-left: -0.062em; }   /* M */
+.ct-big a:nth-child(2) span:first-child { margin-left: -0.012em; }   /* V */
+.ct-big .ct-l3 { margin-left: calc(20.4vw - 0.06em); }
+.ct-big .ct-l4 { margin-left: calc(var(--ct-in) - var(--ct-x) - 0.06em); }
+.ct-big .ct-l4 span:first-child { margin-left: -0.042em; }   /* . */
+.ct-arrow { width: 0.2em; height: 0.2em; margin-top: 0.1em; margin-left: 0.12em; flex: none; }
 .ct-arrow svg { display: block; width: 100%; height: 100%; stroke: currentColor; stroke-width: 10; fill: none; overflow: visible; }
-/* the note, at the right, level with the last line */
 .ct-note {
-  position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gut);
-  margin-top: -5.5vw; margin-bottom: 7vw; padding: 0 var(--gut);
-}
-.ct-note p {
-  grid-column: 9 / 11; font-size: clamp(14px, 1.15vw, 21px); line-height: 1.3; text-transform: uppercase; letter-spacing: 0; color: var(--fg);
+  position: absolute; z-index: 1; left: var(--ct-nx); top: 0; width: 16.5vw;
+  font-size: clamp(14px, 1.15vw, 21px); line-height: 1.3; text-transform: uppercase; letter-spacing: 0; color: var(--fg);
 }
 
 /* the form: two fields a row, the message across, the button under it */
-.ct-form-wrap { position: relative; z-index: 2; padding: 0 var(--gut); margin-bottom: 18vw; }
-.ct-form { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3.4vw, 64px) var(--gut); }
+.ct-form-wrap { position: relative; z-index: 2; width: calc(var(--ct-nx) - 2.1vw); padding: 0 0 0 var(--ct-in); margin: 8vw 0 18vw; }
+.ct-form { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 3.4vw, 64px) 2.1vw; }
 .ct-field { display: flex; flex-direction: column; gap: clamp(12px, 1.2vw, 22px); }
 .ct-field--wide { grid-column: 1 / -1; }
 .ct-field label { font-size: clamp(14px, 1.15vw, 21px); line-height: 1.3; text-transform: uppercase; letter-spacing: 0; color: var(--fg); }
@@ -62,12 +65,13 @@
 
 @media (max-width: 860px) {
   .ct-hero { padding: calc(var(--gut) + 70px) var(--gut) 0; }
-  .ct-big span, .ct-arrow { font-size: 17vw; }
+  .ct { --ct-fs: 17vw; }
+  .ct-form-wrap { width: auto; padding: 0 var(--gut); margin-top: 0; }
+  .ct-form { gap: var(--s4); }
   .ct-arrow { width: 0.28em; height: 0.28em; }
-  .ct-big .ct-l3 { margin-left: 14vw; }
-  .ct-big .ct-l4 { margin-left: 0; }
-  .ct-note { display: block; margin: var(--s5) 0 var(--s6); }
-  .ct-note p { max-width: 22em; font-size: 15px; }
+  .ct-big .ct-l3 { margin-left: calc(14vw - 0.06em); }
+  .ct-big .ct-l4 { margin-left: -0.06em; }
+  .ct-note { position: static; width: auto; max-width: 22em; margin: var(--s5) 0 var(--s6); font-size: 15px; top: auto !important; }
   .ct-form { grid-template-columns: 1fr; gap: var(--s4); }
   .ct-field label { font-size: 14px; }
   .ct-field input, .ct-field textarea { font-size: 18px; }

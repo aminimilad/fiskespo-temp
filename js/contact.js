@@ -11,8 +11,34 @@
   const gsap = window.gsap;
   if (gsap) {
     gsap.from('.ct-big a > *', { yPercent: 105, duration: 1.5, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
-    gsap.from('.ct-note p, .ct-field, .ct-send', { autoAlpha: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: 0.55 });
+    gsap.from('.ct-note, .ct-field, .ct-send', { autoAlpha: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: 0.55 });
   }
+
+  /* the note's last line sits on the baseline of .com (a zero-size inline box marks where a baseline is) */
+  const note = $('.ct-note');
+  const wide = matchMedia('(min-width: 861px)');
+  // measured with the rise-in's transform taken off for a moment, so it works while that runs
+  const baseline = (el) => {
+    const tf = el.style.transform;
+    el.style.transform = 'none';
+    const m = document.createElement('i');
+    m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    el.appendChild(m);
+    const y = m.getBoundingClientRect().top;
+    m.remove();
+    el.style.transform = tf;
+    return y;
+  };
+  const alignNote = () => {
+    if (!note) return;
+    note.style.top = '';
+    if (!wide.matches) return;
+    const com = $('.ct-l4 span');
+    note.style.top = (baseline(com) - baseline(note)) + 'px';
+  };
+  alignNote();
+  if (document.fonts) document.fonts.ready.then(alignNote);
+  addEventListener('resize', alignNote);
 
   /* hover over a line of the address: its letters glitch (random letters that settle one by one, left to right) */
   const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ@.0123456789';
