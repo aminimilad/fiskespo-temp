@@ -470,36 +470,16 @@
     },
   });
 
-  /* ---------- INTRO: Studio Milad → S—M ---------- */
-  // calm, like a console booting: the background breathes in, "Studio Milad" fades in out of a blur
-  // on the golden line (the centre on phones), the count runs in the corner while the page loads;
-  // then the other letters dissolve, the S (turning into its mirror) and the M glide into the S—M
-  // mark, the dash and the © appear, and the mark moves into the corner as the nav logo
+  /* ---------- INTRO: Studio Milad ---------- */
+  // calm, like a console booting: the background breathes in, "Studio Milad" fades in slowly at
+  // 23.6% (the golden cut of the screen's golden left field, 0.382 × 0.618; centred on phones)
+  // while the count runs in the corner; when the page is ready it fades out quickly
   function runIntro(whenReady, onReveal) {
     const el = $('.intro');
     const name = $('.intro__name');
-    const svg = $('.intro__logo');
     const num = $('.intro__num');
-    const q = (c) => svg.querySelector(c);
-    const fs = parseFloat(getComputedStyle(name).fontSize);
-    // the mark is sized so its S and M are exactly as tall as the name's capitals: the letters
-    // only slide together, they never grow. Cap height and baseline come from the font's own metrics.
-    const cs = getComputedStyle(name);
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-    const mm = ctx.measureText('M');
-    const capH = mm.actualBoundingBoxAscent;
-    const asc = mm.fontBoundingBoxAscent || fs * 0.9;
-    const desc = mm.fontBoundingBoxDescent || fs * 0.25;
-    const baseInBox = (fs - (asc + desc)) / 2 + asc;    // baseline inside a line-height: 1 box
-    svg.style.width = capH * 2094 / 712 + 'px';
-    // centred by GSAP itself (a CSS translate would be folded into its x/y and lost mid-flight)
-    // desktop: the name starts at 23.6%, the golden cut of the screen's golden left field
-    // (0.382 × 0.618); phones: centred. The mark is centred on the name.
     const centred = matchMedia('(max-width: 860px)').matches;
     gsap.set(name, { xPercent: centred ? -50 : 0, yPercent: -50 });
-    const nr = name.getBoundingClientRect();
-    gsap.set(svg, { left: nr.left + nr.width / 2, xPercent: -50, yPercent: -50 });
     const load = { p: 0 };
     const show = () => { num.textContent = Math.round(load.p * 100); };
     show();
@@ -513,40 +493,11 @@
 
     const done = new Promise((r) => card.eventCallback('onComplete', r));
     const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
-    Promise.all([done, ready]).then(morph);
-
-    function morph() {
-      const tl = gsap.timeline();
-      tl.to(load, { p: 1, duration: 0.7, ease: 'power2.out', onUpdate: show }, 0)
-        .to(num, { autoAlpha: 0, duration: 0.9, ease: 'sine.inOut' }, 0.9)
-        .to(name.querySelectorAll('.in-r'), { autoAlpha: 0, duration: 1.1, ease: 'sine.inOut' }, 0.3);
-      // each letter glides onto its shape in the mark (centre on centre, cap height on mark height)
-      [[name.querySelector('.in-s'), q('.il-s'), 1, true], [name.querySelector('.in-m'), q('.il-m'), 1, false]]
-        .forEach(([span, shape, em, mirror]) => {
-          const a = span.getBoundingClientRect();
-          const b = shape.getBoundingClientRect();
-          const base = shape === q('.il-s') ? b.bottom - b.height * (16 / 744) : b.bottom;   // the S dips below the line
-          tl.to(span, {
-            x: b.left + b.width / 2 - (a.left + a.width / 2),
-            y: base - (a.top + baseInBox),
-            rotationY: mirror ? 180 : 0,
-            transformPerspective: 800,
-            duration: 1.5, ease: 'expo.inOut',
-          }, 0.6);
-        });
-      tl.fromTo(svg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: 'sine.inOut' }, 1.7)
-        .to(name.querySelectorAll('.in-s, .in-m'), { autoAlpha: 0, duration: 0.6, ease: 'sine.inOut' }, 1.7)
-        .fromTo(q('.il-dash'), { attr: { x: 825, width: 0 } }, { attr: { x: 625, width: 400 }, duration: 1, ease: 'expo.inOut' }, 1.75)
-        .fromTo(q('.il-c'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'sine.out' }, 2.0)
-        .add(fly, 2.7);
-    }
-
-    function fly() {
-      // the mark does not travel: it fades out where it is, so the eye stays in the middle,
-      // and the page (with the nav logo) comes in under it
-      const out = gsap.timeline({ onComplete: () => el.remove() });
-      out.to(svg, { autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 0)
-        .add(onReveal, 0.3);
-    }
+    Promise.all([done, ready]).then(() => {
+      gsap.timeline({ onComplete: () => el.remove() })
+        .to(load, { p: 1, duration: 0.5, ease: 'power2.out', onUpdate: show }, 0)
+        .to([name, num], { autoAlpha: 0, duration: 0.6, ease: 'power2.in' }, 0.6)
+        .add(onReveal, 0.9);
+    });
   }
 })();

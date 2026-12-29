@@ -465,12 +465,11 @@ html.lenis, html.lenis body { height: auto; }
 .foot__bar .hero__down { white-space: nowrap; }
 .shuf .char { opacity: 0; }
 
-/* ---------------- INTRO: Studio Milad → S—M ---------------- */
+/* ---------------- INTRO: Studio Milad ---------------- */
 /* no backdrop of its own: the hero's background (black until it breathes in) shows through */
 .intro { position: fixed; inset: 0; z-index: 99; display: none; color: var(--fg); }
 .js .intro { display: block; }
-.intro__name,
-.intro__logo { position: absolute; left: 23.6%; top: 50%; }   /* golden cut of the golden left field (placed from JS) */
+.intro__name { position: absolute; left: 23.6%; top: 50%; }   /* golden cut of the golden left field */
 .intro__name {
   margin: 0;
   font-size: clamp(34px, 4.2vw, 88px);
@@ -480,9 +479,6 @@ html.lenis, html.lenis body { height: auto; }
   white-space: nowrap;
   visibility: hidden;
 }
-.intro__name span { display: inline-block; }
-.intro__logo { height: auto; overflow: visible; fill: currentColor; visibility: hidden; }
-.intro__logo .il-c { fill: none; stroke: currentColor; stroke-width: 24; }
 .intro__num {
   position: absolute; right: var(--s3); bottom: var(--s3); margin: 0;
   font-size: clamp(26px, 2.6vw, 52px); line-height: 0.9; letter-spacing: -0.02em;
@@ -490,7 +486,7 @@ html.lenis, html.lenis body { height: auto; }
   visibility: hidden;
 }
 @media (max-width: 860px) {
-  .intro__name, .intro__logo { left: 50%; }
+  .intro__name { left: 50%; }
   .intro__name { font-size: 10vw; }
 }
 .js.is-loading, .js.is-loading body { overflow: hidden; }
