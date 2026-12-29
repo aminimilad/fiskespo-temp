@@ -483,7 +483,17 @@
     const num = $('.intro__num');
     const q = (c) => svg.querySelector(c);
     const fs = parseFloat(getComputedStyle(name).fontSize);
-    svg.style.width = fs * 3 + 'px';
+    // the mark is sized so its S and M are exactly as tall as the name's capitals: the letters
+    // only slide together, they never grow. Cap height and baseline come from the font's own metrics.
+    const cs = getComputedStyle(name);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    const mm = ctx.measureText('M');
+    const capH = mm.actualBoundingBoxAscent;
+    const asc = mm.fontBoundingBoxAscent || fs * 0.9;
+    const desc = mm.fontBoundingBoxDescent || fs * 0.25;
+    const baseInBox = (fs - (asc + desc)) / 2 + asc;    // baseline inside a line-height: 1 box
+    svg.style.width = capH * 2094 / 712 + 'px';
     // centred by GSAP itself (a CSS translate would be folded into its x/y and lost mid-flight)
     gsap.set([name, svg], { xPercent: -50, yPercent: -50 });
     const load = { p: 0 };
@@ -511,11 +521,10 @@
         .forEach(([span, shape, em, mirror]) => {
           const a = span.getBoundingClientRect();
           const b = shape.getBoundingClientRect();
-          const k = b.height / (fs * em * 0.72);
+          const base = shape === q('.il-s') ? b.bottom - b.height * (16 / 744) : b.bottom;   // the S dips below the line
           tl.to(span, {
             x: b.left + b.width / 2 - (a.left + a.width / 2),
-            y: b.top + b.height / 2 - (a.top + a.height * 0.55),
-            scale: k,
+            y: base - (a.top + baseInBox),
             rotationY: mirror ? 180 : 0,
             transformPerspective: 800,
             duration: 1.5, ease: 'expo.inOut',
