@@ -14,6 +14,39 @@
     gsap.from('.ct-note p, .ct-field, .ct-send', { autoAlpha: 0, y: 24, duration: 1.2, ease: 'expo.out', stagger: 0.06, delay: 0.55 });
   }
 
+  /* hover over a line of the address: its letters glitch (random letters that settle one by one, left to right) */
+  const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ@.0123456789';
+  $$('.ct-big a').forEach((a) => {
+    const span = a.querySelector('span:not(.ct-arrow)');
+    if (!span) return;
+    const text = span.textContent;
+    // letters are split only while glitching: separate letter boxes would lose the font's kerning
+    let iv = 0;
+    const run = () => {
+      clearInterval(iv);
+      span.textContent = '';
+      const chars = [...text].map((c) => {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        span.appendChild(s);
+        return { el: s, c };
+      });
+      const t0 = performance.now();
+      const tick = () => {                                     // new random letters every 50 ms
+        const t = performance.now() - t0;
+        let busy = false;
+        chars.forEach((o, i) => {
+          if (t < 120 + i * 60) { o.el.textContent = POOL[(Math.random() * POOL.length) | 0]; busy = true; }   // each letter lands a little after the one before
+          else o.el.textContent = o.c;
+        });
+        if (!busy) { clearInterval(iv); span.textContent = text; }
+      };
+      tick();
+      iv = setInterval(tick, 50);
+    };
+    a.addEventListener('mouseenter', run);
+  });
+
   const form = $('.ct-form');
   const send = $('.ct-send', form);
   form.addEventListener('submit', async (e) => {

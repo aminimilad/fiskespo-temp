@@ -7,16 +7,11 @@
 /* room under each line for g and @, without spreading the lines */
 .ct-big a { display: flex; align-items: flex-start; gap: 0.06em; overflow: hidden; color: inherit; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .ct-big span { display: block; font-size: 10.8vw; font-weight: 500; line-height: 0.84; letter-spacing: -0.035em; text-transform: uppercase; padding-right: 0.04em; }
+.ct-big .ch { display: inline; }
 .ct-big .ct-l3 { margin-left: 20.4vw; }
 .ct-big .ct-l4 { margin-left: 8vw; }
 .ct-arrow { width: 0.2em; height: 0.2em; margin-top: 0.1em; margin-left: 0.12em; font-size: 10.8vw; flex: none; }
 .ct-arrow svg { display: block; width: 100%; height: 100%; stroke: currentColor; stroke-width: 10; fill: none; overflow: visible; }
-/* the big address starts at the top left, so the logo moves to the left edge, half way down (art-yakushev's "A") */
-@media (min-width: 861px) {
-  .page-contact .topnav .logo { position: absolute; left: calc(1.2vw - var(--gut)); top: calc(50vh - var(--gut)); translate: 0 -50%; }
-  .page-contact .topnav__links { margin-left: auto; }
-}
-
 /* the note, at the right, level with the last line */
 .ct-note {
   position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gut);
