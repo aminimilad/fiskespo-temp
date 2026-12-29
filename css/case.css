@@ -246,7 +246,7 @@
 }
 .is-leaving .veil { opacity: 1; pointer-events: auto; }
 .is-arriving .veil { opacity: 1; transition: none; }
-.is-arriving .loader, .is-arriving .loader-trail { display: none; }
+.is-arriving .intro { display: none !important; }
 .case__visit--note { border-bottom: 0; color: var(--mute); }
 
 /* ---------------- WORK, WebGL film strip (front page) ---------------- */

@@ -6,7 +6,7 @@
   <title>Studio Milad — Art Direction, UX &amp; iOS</title>
   <meta name="description" content="Studio Milad. Milad Amini, art director, UX designer and iOS developer in Malmö.">
   <meta name="theme-color" content="#060404">
-  <link rel="stylesheet" href="css/style.css?v=28">
+  <link rel="stylesheet" href="css/style.css?v=29">
   <link rel="stylesheet" href="css/case.css?v=17">
   <link rel="stylesheet" href="css/menu.css?v=1">
   <script>
@@ -15,28 +15,39 @@
     try {
       var nav = performance.getEntriesByType('navigation')[0];
       if (nav && nav.type === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
-      // the browser's back button from a project (page not kept in memory): no loader, straight to #work
+      // the browser's back button from a project (page not kept in memory): no intro, straight to #work
       if (nav && nav.type === 'back_forward' && location.hash) sessionStorage.setItem('ms-nav', '1');
     } catch (e) {}
     document.documentElement.classList.add('js');
-    // came here through a link on the site: no loader, just fade in (art-yakushev)
+    // came here through a link on the site: no intro, just fade in (art-yakushev)
     try { if (sessionStorage.getItem('ms-nav')) document.documentElement.classList.add('is-arriving'); } catch (e) {}
     // failsafe: if the scripts never start the intro (blocked CDN, old browser, an error),
-    // drop the loader and show the page as plain HTML instead of a black screen
+    // drop the intro and show the page as plain HTML instead of a black screen
     setTimeout(function () {
       if (window.__introStarted) return;
       document.documentElement.classList.remove('js', 'is-loading');
-      document.querySelectorAll('.loader, .loader-trail').forEach(function (e) { e.parentNode.removeChild(e); });
+      document.querySelectorAll('.intro').forEach(function (e) { e.parentNode.removeChild(e); });
     }, 8000);
   </script>
 </head>
 <body>
-  <!-- LOADER (same as the live coming-soon page) -->
-  <div class="loader" aria-hidden="true">
-    <p class="loader__label">MILAD AMINI<br>PORTFOLIO ©2026</p>
-    <div class="loader__count"><span class="loader__val"></span><span class="loader__val"></span></div>
+  <!-- INTRO: the S—M mark, drawn on black like a title card, then it flies into the corner -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__half intro__half--t"></div>
+    <div class="intro__half intro__half--b"></div>
+    <div class="intro__flare"></div>
+    <svg class="intro__logo" viewBox="-17 -728 2094 744">
+      <g class="il-sg"><path class="il-p il-s" d="M260 16L260 16Q401 16 480 -48Q558 -112 559 -235L559 -235L452 -235Q449 -75 258 -75L258 -75Q179 -75 137 -105Q94 -136 94 -194L94 -194Q94 -241 129 -266Q164 -292 255 -312L255 -312L316 -325Q426 -347 482 -397Q538 -447 538 -535Q538 -623 470 -675Q402 -728 286 -728L286 -728Q146 -728 76 -668Q5 -608 3 -503L3 -503L109 -503Q114 -572 155 -604Q195 -637 285 -637L285 -637Q355 -637 392 -611Q429 -585 429 -537L429 -537Q429 -488 396 -463L396 -463Q363 -436 274 -417L274 -417L212 -404Q90 -378 37 -329Q-17 -280 -17 -197L-17 -197Q-17 -98 57 -41Q130 16 260 16Z"/></g>
+      <rect class="il-dash" x="625" y="-382" width="400" height="60"/>
+      <g class="il-mg"><path class="il-p il-m" transform="translate(440 0)" d="M1090 -343L1090 -343L1231 -712L1380 -712L1380 0L1277 0L1277 -223Q1277 -464 1281 -584L1281 -584Q1260 -520 1221 -419L1221 -419L1060 0L970 0L807 -419Q774 -507 748 -581L748 -581Q752 -462 752 -223L752 -223L752 0L649 0L649 -712L797 -712L943 -333Q988 -215 1016 -132L1016 -132Q1049 -231 1090 -343Z"/></g>
+      <circle class="il-c" cx="1952" cy="-612" r="100"/>
+      <path class="il-c" d="M1982.8 -646.2A46 46 0 1 0 1982.8 -577.8"/>
+    </svg>
+    <p class="intro__meta intro__meta--tl">Milad Amini<br>Portfolio ©2026</p>
+    <p class="intro__meta intro__meta--tr">Malmö, Sweden<br>Scene 01</p>
+    <p class="intro__meta intro__meta--bl">TC <span class="intro__tc">00:00:00:00</span></p>
+    <p class="intro__meta intro__meta--br">Loading <span class="intro__pct">000</span>%</p>
   </div>
-  <div class="loader-trail" aria-hidden="true"></div>
 
   <!-- fixed nav, shows once the hero has scrolled away -->
   <nav class="topnav" aria-label="Main">
@@ -250,7 +261,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="js/gradient.js?v=20"></script>
   <script src="js/transition.js?v=1"></script>
-  <script src="js/main.js?v=24"></script>
+  <script src="js/main.js?v=25"></script>
   <script src="js/works.js?v=18"></script>
   <script src="js/menu.js?v=3"></script>
 </body>

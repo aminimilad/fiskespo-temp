@@ -146,7 +146,7 @@
 
   if (reduce) {
     window.__introStarted = true;
-    $$('.loader, .loader-trail').forEach((el) => el.remove());
+    $$('.intro').forEach((el) => el.remove());
     if (heroG) heroG.state.intro = 1;
     $$('.shuf .char').forEach((c) => (c.style.opacity = 1));
     $$('.skills__group li').forEach((li) => li.classList.add('is-on'));
@@ -156,11 +156,13 @@
     return;
   }
 
-  /* ---------- INTRO: same sequence as the live page ---------- */
-  // loader counts up, panels wipe away, then the background breathes in
+  /* ---------- INTRO ---------- */
+  // the S—M title card plays, the black splits open, then the background breathes in
   // and STUDIO MILAD rises letter by letter from the centre, out of a blur
   lenis && lenis.stop();
   root.classList.add('is-loading');
+  // on a first visit the title card's logo flies into the corner and becomes the nav logo
+  const flying = !root.classList.contains('is-arriving') && !!$('.intro');
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } });
   if (heroG) intro.to(heroG.state, { intro: 1, duration: PHI, ease: 'power2.out' }, 0);
   if (phone) intro.from('.hero .name .word', { yPercent: 150, duration: 1.8, stagger: { each: 0.12 }, ease: 'expo.inOut' }, 0.2);
@@ -170,6 +172,9 @@
     duration: PHI,
     stagger: { each: 0.1 / PHI, from: 'center' },
   }, 1 / PHI);
+  if (!flying) intro.from('.topnav .logo', {
+    yPercent: 110, autoAlpha: 0, rotate: 6, transformOrigin: '0% 100%', filter: 'blur(8px)', duration: PHI,
+  }, 1 / PHI ** 2);
   intro
     .from('.hero .tl__in', {
       yPercent: 110, autoAlpha: 0,
@@ -178,9 +183,6 @@
       filter: 'blur(8px)',
       duration: PHI,
       stagger: 0.04,
-    }, 1 / PHI ** 2)
-    .from('.topnav .logo', {
-      yPercent: 110, autoAlpha: 0, rotate: 6, transformOrigin: '0% 100%', filter: 'blur(8px)', duration: PHI,
     }, 1 / PHI ** 2)
     .from(['.hero > .hero__bar > :not(.hero__nav)', '.topnav__links a'], { autoAlpha: 0, duration: 1, ease: 'sine.out' }, PHI)
     .set('.topnav__links', { visibility: 'visible' }, PHI)
@@ -196,7 +198,7 @@
   };
   if (root.classList.contains('is-arriving')) {
     // back from another page of the site: no loader; land on the linked section, then fade in
-    $$('.loader, .loader-trail').forEach((el) => el.remove());
+    $$('.intro').forEach((el) => el.remove());
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
       reveal();
       const target = location.hash.length > 1 && $(location.hash);
@@ -208,7 +210,7 @@
       window.pageArrive && window.pageArrive();
     });
   } else {
-    runLoader(document.fonts ? document.fonts.ready : Promise.resolve(), reveal);
+    runIntro(document.fonts ? document.fonts.ready : Promise.resolve(), reveal);
   }
 
   function startIdle() {
@@ -469,49 +471,76 @@
     },
   });
 
-  /* ---------- LOADER (from the live page) ---------- */
-  function runLoader(whenReady, onReveal) {
-    const loader = $('.loader');
-    const trail = $('.loader-trail');
-    const count = $('.loader__count');
-    const [top, next] = count.children;
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const pad = (n) => ('  ' + n).slice(-3);
-    const fill = (el, n) => { el.innerHTML = [...pad(n)].map((d) => `<span>${d}</span>`).join(''); };
-    const jitter = (n) => n - 2 + Math.round(4 * Math.random());
-    const a = jitter((2 + Math.ceil(2 * Math.random())) * 10);
-    const b = jitter((6 + Math.ceil(3 * Math.random())) * 10);
-    fill(top, 0);
-    fill(next, 0);
+  /* ---------- INTRO: the S—M title card ---------- */
+  // black screen, a red hairline ignites with an anamorphic flare, the S and the M slide out of it
+  // while their outlines draw, they fill in, the © turns once; when the page is ready the black
+  // splits open along the hairline and the logo flies into the corner, where it becomes the nav logo
+  function runIntro(whenReady, onReveal) {
+    const el = $('.intro');
+    const svg = $('.intro__logo');
+    const q = (c) => svg.querySelector(c);
+    const S = q('.il-s'), M = q('.il-m'), dash = q('.il-dash');
+    const rings = [...svg.querySelectorAll('.il-c')];
+    const lines = [S, M, ...rings];
+    lines.forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
+    const pct = $('.intro__pct'), tc = $('.intro__tc');
+    const clock = { p: 0 };
+    const two = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      pct.textContent = String(Math.round(clock.p * 100)).padStart(3, '0');
+      const f = Math.round(clock.p * 4.2 * 24);
+      tc.textContent = `00:00:${two(Math.floor(f / 24))}:${two(f % 24)}`;
+    };
+    tick();
 
-    async function set(n) {
-      fill(next, n);
-      top.classList.toggle('max-top', n === 100);
-      next.classList.toggle('max-val', n === 100);
-      void count.offsetWidth;
-      top.classList.add('flip');
-      next.classList.add('flip');
-      count.style.transform = `translate3d(0, calc(${n / 100} * (-100dvh + 2 * var(--s3) + 0.875em)), 0)`;
-      await wait(1400);
-      fill(top, n);
-      top.classList.remove('flip');
-      next.classList.remove('flip');
+    const card = gsap.timeline({ defaults: { ease: 'expo.inOut' } });
+    card
+      .set(svg, { autoAlpha: 1 }, 0)
+      .to(clock, { p: 0.9, duration: 2.9, ease: 'power1.inOut', onUpdate: tick }, 0)
+      .from('.intro__meta', { autoAlpha: 0, y: 10, duration: 1.2, stagger: 0.08, ease: 'expo.out' }, 0.15)
+      .fromTo(svg, { scale: 0.92, filter: 'blur(6px)' }, { scale: 1, filter: 'blur(0px)', duration: 3.2, ease: 'power3.out' }, 0)
+      .fromTo(dash, { scaleX: 0 }, { scaleX: 1, svgOrigin: '825 -352', duration: 1.3 }, 0.25)
+      .fromTo('.intro__flare', { scaleX: 0, autoAlpha: 0 }, { scaleX: 1, autoAlpha: 1, duration: 0.9, ease: 'expo.out' }, 0.55)
+      .to('.intro__flare', { autoAlpha: 0.35, duration: 1.4, ease: 'power2.out' }, 1.3)
+      .from(q('.il-sg'), { x: 380, duration: 1.7 }, 0.4)
+      .from(q('.il-mg'), { x: -380, duration: 1.7 }, 0.4)
+      .to(lines, { strokeDashoffset: 0, duration: 1.7, stagger: 0.12, ease: 'power2.inOut' }, 0.45)
+      .to([S, M], { fillOpacity: 1, duration: 0.9, ease: 'power2.out' }, 1.75)
+      .to([S, M], { strokeOpacity: 0, duration: 0.6, ease: 'power2.out' }, 2.2);
+
+    const done = new Promise((r) => card.eventCallback('onComplete', r));
+    const ready = Promise.race([whenReady, new Promise((r) => setTimeout(r, 4000))]);
+    Promise.all([done, ready]).then(fly);
+
+    function fly() {
+      const navLogo = $('.topnav .logo');
+      const to = navLogo.querySelector('svg').getBoundingClientRect();
+      const from = svg.getBoundingClientRect();
+      const lands = to.width > 0;
+      gsap.set(svg, { transformOrigin: '0% 0%' });
+      const out = gsap.timeline({
+        onComplete: () => {
+          if (lands) gsap.set(navLogo, { autoAlpha: 1 });
+          el.remove();
+        },
+      });
+      out
+        .to(clock, { p: 1, duration: 0.45, ease: 'power2.out', onUpdate: tick }, 0)
+        .to('.intro__meta', { autoAlpha: 0, y: -6, duration: 0.5, stagger: 0.04, ease: 'power2.in' }, 0.4)
+        .to('.intro__flare', { scaleX: 1.6, autoAlpha: 1, duration: 0.35, ease: 'power2.in' }, 0.3)
+        .to('.intro__flare', { autoAlpha: 0, duration: 0.7, ease: 'power2.out' }, 0.65)
+        .to('.intro__half--t', { yPercent: -101, duration: 1.4, ease: 'expo.inOut' }, 0.55)
+        .to('.intro__half--b', { yPercent: 101, duration: 1.4, ease: 'expo.inOut' }, 0.55)
+        .to(dash, { fill: getComputedStyle(svg).color, duration: 0.8, ease: 'power2.inOut' }, 0.7)
+        .add(onReveal, 0.8);
+      if (lands) {
+        out.to(svg, {
+          x: to.left - from.left, y: to.top - from.top, scale: to.width / from.width,
+          duration: 1.5, ease: 'expo.inOut',
+        }, 0.5);
+      } else {
+        out.to(svg, { scale: 0.6, autoAlpha: 0, filter: 'blur(8px)', duration: 1.1, ease: 'expo.in' }, 0.5);
+      }
     }
-
-    (async () => {
-      await wait(500);
-      await set(a);
-      await wait(50);
-      await set(b);
-      await wait(50);
-      await Promise.race([whenReady, wait(3000)]);
-      await set(100);
-      loader.classList.add('is-out');
-      trail.classList.add('is-out');
-      gsap.delayedCall(0.3, onReveal);
-      await wait(1250 + 130 + 200);
-      loader.remove();
-      trail.remove();
-    })();
   }
 })();
